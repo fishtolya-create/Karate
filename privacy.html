@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Политика конфиденциальности — ВОИН</title>
+<style>
+:root {
+--primary: #e94560;
+--dark: #1a1a2e;
+--darker: #0f3460;
+--light: #fff;
+--gray: #a8a8a8;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+body {
+background-color: var(--dark);
+color: var(--light);
+min-height: 100vh;
+line-height: 1.7;
+}
+.container { max-width: 800px; margin: 0 auto; padding: 40px 20px; }
+.back-link {
+display: inline-block; margin-bottom: 30px;
+color: var(--primary); text-decoration: none;
+font-weight: bold; font-size: 0.95rem;
+}
+.back-link:hover { text-decoration: underline; }
+h1 {
+color: var(--primary); font-size: 2rem; margin-bottom: 10px;
+border-bottom: 2px solid var(--primary); padding-bottom: 15px;
+}
+.update-date {
+color: var(--gray); font-size: 0.85rem; margin-bottom: 40px;
+}
+h2 {
+color: var(--light); font-size: 1.3rem; margin-top: 35px; margin-bottom: 15px;
+padding-left: 15px; border-left: 3px solid var(--primary);
+}
+p {
+color: #ddd; margin-bottom: 15px; font-size: 0.95rem;
+}
+ul {
+margin: 15px 0; padding-left: 25px;
+}
+li {
+color: #ddd; margin-bottom: 8px; font-size: 0.95rem;
+}
+.highlight-box {
+background: rgba(233, 69, 96, 0.1);
+border: 1px solid rgba(233, 69, 96, 0.3);
+border-radius: 8px; padding: 20px; margin: 25px 0;
+}
+.highlight-box p { color: var(--light); margin-bottom: 0; }
+table {
+width: 100%; border-collapse: collapse; margin: 20px 0;
+background: rgba(255,255,255,0.03); border-radius: 8px; overflow: hidden;
+}
+th {
+background: var(--darker); color: var(--primary);
+padding: 12px 15px; text-align: left; font-size: 0.9rem;
+}
+td {
+padding: 12px 15px; border-bottom: 1px solid rgba(255,255,255,0.1);
+color: #ddd; font-size: 0.9rem;
+}
+.footer {
+text-align: center; padding: 30px 20px; margin-top: 50px;
+border-top: 1px solid rgba(255,255,255,0.1);
+color: var(--gray); font-size: 0.85rem;
+}
+.footer a {
+color: var(--primary); text-decoration: none;
+}
+.footer a:hover { text-decoration: underline; }
+@media (max-width: 768px) {
+.container { padding: 20px 15px; }
+h1 { font-size: 1.5rem; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+<a href="index.html" class="back-link">← Вернуться на главную</a>
+<h1>🔒 Политика конфиденциальности</h1>
+<p class="update-date">Дата последнего обновления: 11 декабря 2026 г.</p>
+
+<h2>1. Общие положения</h2>
+<p>Настоящая Политика конфиденциальности описывает, как карате-клуб «ВОИН» (далее — «Клуб») собирает, использует и защищает информацию пользователей веб-сайта.</p>
+<p>Используя данный Сайт, вы соглашаетесь с условиями настоящей Политики конфиденциальности.</p>
+
+<h2>2. Какие данные мы собираем</h2>
+<p>Сайт работает через облачную базу данных (Google Apps Script). Мы собираем только те данные, которые необходимы для ведения учёта посещаемости и оплат:</p>
+<ul>
+<li><strong>Данные учеников</strong> — имя, логин для входа (пароль хранится в зашифрованном виде)</li>
+<li><strong>Данные об оплатах</strong> — информация о внесённых оплатах за тренировки (абонемент/разовая)</li>
+<li><strong>Посещаемость</strong> — отметки о присутствии на тренировках</li>
+<li><strong>Расписание</strong> — данные о днях и времени тренировок</li>
+<li><strong>Согласие на cookies</strong> — ваш выбор относительно использования cookies</li>
+</ul>
+
+<h2>3. Cookies и локальное хранилище</h2>
+<p>Сайт использует следующие технологии хранения данных:</p>
+<table>
+<thead>
+<tr>
+<th>Технология</th>
+<th>Назначение</th>
+<th>Срок хранения</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sessionStorage</td>
+<td>Временное хранение сессии входа (логин, роль)</td>
+<td>До закрытия вкладки браузера</td>
+</tr>
+<tr>
+<td>localStorage</td>
+<td>Согласие на использование cookies</td>
+<td>Постоянно (до ручной очистки)</td>
+</tr>
+</tbody>
+</table>
+
+<div class="highlight-box">
+<p>⚠️ <strong>Важно:</strong> Основные данные (ученики, оплаты, расписание) хранятся в защищённой облачной базе данных Google, а не в вашем браузере. Это означает, что данные доступны с любого устройства после входа в систему.</p>
+</div>
+
+<h2>4. Как мы используем данные</h2>
+<p>Данные используются исключительно для:</p>
+<ul>
+<li>Авторизации администратора и родителей в системе</li>
+<li>Отображения информации об учениках и оплатах</li>
+<li>Управления расписанием тренировок</li>
+<li>Отслеживания посещаемости (столбец «Был/Не был»)</li>
+<li>Обеспечения работы функционала сайта</li>
+</ul>
+
+<h2>5. Передача данных третьим лицам</h2>
+<p>Мы <strong>не передаём</strong>, <strong>не продаём</strong> и <strong>не передаём</strong> каким-либо иным образом ваши данные третьим лицам. Данные хранятся в защищённой облачной базе данных Google и доступны только авторизованным пользователям (администратору и родителям конкретного ученика).</p>
+
+<h2>6. Безопасность данных</h2>
+<ul>
+<li>Пароли хранятся в зашифрованном виде (хеш SHA-256)</li>
+<li>Родитель видит только данные своего ребёнка</li>
+<li>Доступ к данным возможен только после авторизации</li>
+<li>Используйте надёжные пароли для учётных записей</li>
+</ul>
+
+<h2>7. Права пользователей</h2>
+<p>Вы имеете право:</p>
+<ul>
+<li>Запросить информацию о хранящихся данных (все данные видны в интерфейсе сайта)</li>
+<li>Отозвать согласие на использование cookies</li>
+<li>Запросить удаление данных ученика (обратитесь к администратору)</li>
+</ul>
+
+<h2>8. Изменение политики</h2>
+<p>Мы оставляем за собой право вносить изменения в настоящую Политику конфиденциальности. Обновлённая версия будет размещена на данной странице с указанием даты обновления.</p>
+
+<h2>9. Контакты</h2>
+<p>Если у вас есть вопросы по поводу настоящей Политики конфиденциальности, пожалуйста, свяжитесь с администрацией карате-клуба «ВОИН».</p>
+
+<div class="highlight-box">
+<p>📧 По всем вопросам обращайтесь к администратору клуба.</p>
+</div>
+</div>
+
+<footer class="footer">
+<p>© 2026 ВОИН — Карате клуб</p>
+<p style="margin-top: 8px;"><a href="index.html">Вернуться на главную</a></p>
+</footer>
+</body>
+</html>
