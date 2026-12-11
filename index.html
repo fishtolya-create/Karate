@@ -1,387 +1,1283 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Карате-клуб ВОИН — журнал оплат</title>
-<style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{font-family:'Segoe UI',Tahoma,sans-serif;background:#1a1a1a;color:#e8e8e8;min-height:100vh}
-.wrap{max-width:1200px;margin:0 auto;padding:16px}
-header{background:linear-gradient(135deg,#111 0%,#2d2d2d 100%);border-bottom:2px solid #d4af37;padding:14px 0}
-header .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-.logo h1{color:#d4af37;font-size:1.5rem}
-.logo p{color:#aaa;font-size:.85rem}
-.tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}
-.tab{background:#2d2d2d;color:#ccc;border:1px solid #444;padding:10px 22px;border-radius:6px;cursor:pointer;font-size:1rem}
-.tab.active{background:#d4af37;color:#1a1a1a;font-weight:bold;border-color:#d4af37}
-.panel{background:#242424;border:1px solid #3a3a3a;border-radius:10px;padding:18px;margin-bottom:18px}
-h2{color:#d4af37;margin-bottom:14px;font-size:1.2rem}
-table{width:100%;border-collapse:collapse;background:#2d2d2d;border-radius:8px;overflow:hidden}
-th{background:#111;color:#d4af37;padding:10px 8px;font-size:.85rem;text-align:center;border:1px solid #3a3a3a}
-td{padding:6px 8px;border:1px solid #3a3a3a;text-align:center;font-size:.9rem}
-td.name{text-align:left;white-space:nowrap;font-weight:500}
-.cell{width:34px;height:30px;cursor:pointer;border-radius:4px;display:inline-block;line-height:30px}
-.cell.empty{background:#3a3a3a}
-.cell.monthly{background:#27ae60;color:#fff;font-weight:bold}
-.cell.single{background:#c0392b;color:#fff;font-weight:bold}
-.readonly .cell{cursor:default}
-.legend{margin-top:12px;color:#bbb;font-size:.9rem;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
-.legend span.box{display:inline-block;width:16px;height:16px;border-radius:3px;vertical-align:-3px;margin-right:6px}
-.rule{margin-top:10px;color:#888;font-size:.85rem}
-input,select,textarea{background:#1a1a1a;color:#e8e8e8;border:1px solid #555;border-radius:6px;padding:10px;font-size:1rem;font-family:inherit}
-input:focus,textarea:focus{outline:none;border-color:#d4af37}
-.btn{background:#d4af37;color:#1a1a1a;border:none;padding:10px 22px;border-radius:6px;font-weight:bold;font-size:1rem;cursor:pointer}
-.btn:hover{background:#f4c542}
-.btn.gray{background:#444;color:#ddd}
-.btn.red{background:#c0392b;color:#fff}
-.btn.small{padding:6px 12px;font-size:.85rem}
-.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
-.login-box{max-width:380px;margin:80px auto;background:#242424;border:1px solid #3a3a3a;border-radius:12px;padding:30px}
-.login-box h2{text-align:center}
-.login-box input{width:100%;margin-bottom:12px}
-.login-box .btn{width:100%}
-.err{color:#e74c3c;font-size:.9rem;min-height:1.2em;margin-bottom:8px;text-align:center}
-.msg{color:#27ae60;font-size:.9rem;min-height:1.2em;margin-bottom:8px}
-.hidden{display:none!important}
-.scroll{overflow-x:auto}
-.status{position:fixed;top:10px;right:10px;background:#333;border:1px solid #555;color:#ddd;padding:8px 14px;border-radius:6px;font-size:.85rem;z-index:99}
-.status.ok{border-color:#27ae60}.status.bad{border-color:#c0392b}
-.sched-item{background:#2d2d2d;border:1px solid #3a3a3a;border-radius:8px;padding:14px;margin-bottom:10px}
-.sched-item b{color:#d4af37}
-textarea{width:100%;min-height:120px}
-.hint{color:#888;font-size:.85rem;margin:6px 0 10px}
-.userbar{color:#aaa;font-size:.9rem;display:flex;gap:12px;align-items:center}
-@media(max-width:700px){th,td{padding:4px;font-size:.75rem}.cell{width:26px;height:24px;line-height:24px}}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ВОИН — Карате клуб</title>
+    <style>
+        :root {
+            --primary: #e94560;
+            --dark: #1a1a2e;
+            --darker: #0f3460;
+            --light: #fff;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --gray: #a8a8a8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+
+        body {
+            background-color: var(--dark);
+            color: var(--light);
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+
+        /* Header */
+        .header { 
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 0; border-bottom: 2px solid var(--primary); margin-bottom: 30px; 
+            flex-wrap: wrap; gap: 10px;
+        }
+        .header h1 { color: var(--primary); font-size: 1.8rem; }
+
+        /* Schedule Card */
+        .schedule-card {
+            background: linear-gradient(45deg, var(--darker), #16213e);
+            padding: 25px; border-radius: 10px; margin-bottom: 30px;
+            border-left: 5px solid var(--warning);
+        }
+        .schedule-card h3 { margin-bottom: 15px; }
+        .schedule-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-top: 15px;
+        }
+        .schedule-item {
+            background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px;
+        }
+        .schedule-item h4 { color: var(--warning); margin-bottom: 8px; font-size: 1rem; }
+        .schedule-item p { color: var(--gray); font-size: 0.9rem; margin: 4px 0; }
+        .schedule-item .time { color: var(--light); font-weight: bold; }
+
+        /* Login Form */
+        .login-box {
+            max-width: 400px; margin: 80px auto;
+            background: rgba(255,255,255,0.05); padding: 40px;
+            border-radius: 15px; text-align: center;
+            border: 1px solid rgba(233, 69, 96, 0.3);
+        }
+        .login-box h1 { color: var(--primary); margin-bottom: 5px; font-size: 2rem; }
+        .login-box .subtitle { color: var(--gray); margin-bottom: 30px; }
+        .input-group { margin-bottom: 15px; text-align: left; }
+        .input-group label { color: var(--gray); font-size: 0.85rem; }
+        input, select, textarea {
+            width: 100%; padding: 12px; margin-top: 5px;
+            background: rgba(0,0,0,0.3); border: 1px solid #444;
+            color: white; border-radius: 6px; font-size: 0.95rem;
+        }
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary); outline: none;
+        }
+
+        /* ===== ЖУРНАЛ ОПЛАТ (Excel-style) ===== */
+        .journal-wrapper {
+            overflow-x: auto;
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .journal-table {
+            border-collapse: collapse;
+            min-width: 100%;
+        }
+        .journal-table th,
+        .journal-table td {
+            border: 1px solid rgba(255,255,255,0.1);
+            text-align: center;
+            padding: 0;
+            font-size: 0.85rem;
+        }
+        .journal-table thead th {
+            background: var(--darker);
+            color: var(--primary);
+            padding: 10px 6px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        /* Первый столбец — имя */
+        .journal-table th.name-col,
+        .journal-table td.name-col {
+            position: sticky;
+            left: 0;
+            z-index: 5;
+            background: var(--dark);
+            min-width: 160px;
+            max-width: 200px;
+            text-align: left;
+            padding: 8px 12px;
+            font-weight: 500;
+        }
+        .journal-table thead th.name-col {
+            z-index: 15;
+            background: var(--darker);
+        }
+        /* Столбец действий */
+        .journal-table th.actions-col,
+        .journal-table td.actions-col {
+            min-width: 120px;
+            white-space: nowrap;
+            padding: 6px 8px;
+        }
+        .journal-table thead th.actions-col {
+            background: var(--darker);
+        }
+
+        /* Ячейка оплаты */
+        .pay-cell {
+            width: 52px;
+            height: 42px;
+            min-width: 52px;
+            cursor: pointer;
+            transition: 0.15s;
+            position: relative;
+            user-select: none;
+        }
+        .pay-cell:hover {
+            background: rgba(255,255,255,0.08);
+        }
+        .pay-cell.paid {
+            background: rgba(40, 167, 69, 0.25);
+            color: var(--success);
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        .pay-cell.paid-single {
+            background: rgba(255, 193, 7, 0.2);
+            color: var(--warning);
+            font-weight: bold;
+            font-size: 0.8rem;
+        }
+        .pay-cell.not-paid {
+            color: rgba(255,255,255,0.15);
+        }
+
+        /* Строка ученика при наведении */
+        .journal-table tbody tr:hover td {
+            background: rgba(255,255,255,0.04);
+        }
+        .journal-table tbody tr:hover td.name-col {
+            background: rgba(15, 52, 96, 0.8);
+        }
+        .journal-table tbody tr:hover td.pay-cell.paid {
+            background: rgba(40, 167, 69, 0.35);
+        }
+        .journal-table tbody tr:hover td.pay-cell.paid-single {
+            background: rgba(255, 193, 7, 0.3);
+        }
+
+        /* Кнопка добавить дату */
+        .add-date-btn {
+            background: rgba(233, 69, 96, 0.15);
+            color: var(--primary);
+            border: 1px dashed var(--primary);
+            padding: 10px 8px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            min-width: 42px;
+            transition: 0.2s;
+        }
+        .add-date-btn:hover {
+            background: rgba(233, 69, 96, 0.3);
+        }
+
+        /* Editable Inputs */
+        .edit-input {
+            background: transparent; border: 1px solid transparent;
+            color: white; width: 100%; padding: 6px 8px; border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        .edit-input:focus {
+            background: rgba(0,0,0,0.3); border-color: var(--primary);
+            outline: none;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 18px; border: none; border-radius: 6px;
+            cursor: pointer; font-weight: bold; transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        .btn:hover { transform: translateY(-1px); opacity: 0.9; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-warning { background: var(--warning); color: #333; }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+        .btn-outline { background: transparent; border: 1px solid var(--gray); color: var(--gray); }
+        .btn-outline:hover { border-color: white; color: white; }
+
+        /* Status badges */
+        .badge {
+            display: inline-block; padding: 4px 10px; border-radius: 12px;
+            font-size: 0.8rem; font-weight: bold;
+        }
+        .badge-success { background: rgba(40,167,69,0.2); color: var(--success); }
+        .badge-danger { background: rgba(220,53,69,0.2); color: var(--danger); }
+        .badge-warning { background: rgba(255,193,7,0.2); color: var(--warning); }
+
+        /* Modal */
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85); z-index: 1000;
+            display: none; justify-content: center; align-items: center;
+            padding: 20px;
+        }
+        .modal.active { display: flex; }
+        .modal-content {
+            background: var(--dark); padding: 30px; border-radius: 12px;
+            width: 100%; max-width: 500px; border: 1px solid var(--primary);
+            max-height: 90vh; overflow-y: auto;
+        }
+        .modal-content h3 { margin-bottom: 20px; color: var(--primary); }
+
+        /* Schedule editor */
+        .schedule-editor {
+            background: rgba(0,0,0,0.2); padding: 15px; border-radius: 8px;
+            margin-bottom: 10px;
+        }
+        .schedule-editor-row {
+            display: flex; gap: 10px; align-items: center; margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .schedule-editor-row label { min-width: 80px; color: var(--gray); font-size: 0.85rem; }
+        .schedule-editor-row input { flex: 1; min-width: 120px; }
+
+        /* Tabs */
+        .tabs { display: flex; gap: 5px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tab {
+            padding: 10px 20px; background: rgba(255,255,255,0.05);
+            border: none; color: var(--gray); cursor: pointer;
+            border-radius: 6px 6px 0 0; font-weight: bold; transition: 0.2s;
+        }
+        .tab.active { background: var(--darker); color: var(--primary); border-bottom: 2px solid var(--primary); }
+
+        /* Context menu */
+        .context-menu {
+            position: fixed;
+            background: #1e1e3a;
+            border: 1px solid var(--primary);
+            border-radius: 8px;
+            padding: 5px 0;
+            z-index: 2000;
+            min-width: 180px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5);
+            display: none;
+        }
+        .context-menu.active { display: block; }
+        .context-menu-item {
+            padding: 10px 18px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: var(--light);
+            transition: 0.15s;
+        }
+        .context-menu-item:hover {
+            background: rgba(233, 69, 96, 0.2);
+        }
+        .context-menu-item.danger { color: var(--danger); }
+        .context-menu-divider {
+            height: 1px;
+            background: rgba(255,255,255,0.1);
+            margin: 4px 0;
+        }
+
+        /* Legend */
+        .legend {
+            display: flex; gap: 20px; margin-bottom: 15px; flex-wrap: wrap;
+            font-size: 0.85rem; color: var(--gray);
+        }
+        .legend-item { display: flex; align-items: center; gap: 6px; }
+        .legend-color {
+            width: 20px; height: 20px; border-radius: 4px; display: inline-block;
+        }
+
+        /* Utility */
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .text-gray { color: var(--gray); }
+        .mt-10 { margin-top: 10px; }
+        .mt-20 { margin-top: 20px; }
+        .mb-10 { margin-bottom: 10px; }
+        .mb-20 { margin-bottom: 20px; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+
+        /* Cookie Banner */
+        .cookie-banner {
+            position: fixed; bottom: 0; left: 0; right: 0;
+            background: linear-gradient(135deg, #16213e, var(--darker));
+            border-top: 2px solid var(--primary);
+            padding: 20px 30px;
+            z-index: 3000;
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 20px; flex-wrap: wrap;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.5);
+            animation: slideUp 0.4s ease;
+        }
+        .cookie-banner.hidden { display: none; }
+        .cookie-banner p {
+            color: var(--light); font-size: 0.9rem; flex: 1; min-width: 250px;
+            line-height: 1.5;
+        }
+        .cookie-banner a { color: var(--primary); text-decoration: underline; }
+        .cookie-banner a:hover { color: #ff6b81; }
+        .cookie-buttons { display: flex; gap: 10px; flex-shrink: 0; }
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center; padding: 30px 20px; margin-top: 50px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            color: var(--gray); font-size: 0.85rem;
+        }
+        .footer a { color: var(--primary); text-decoration: none; }
+        .footer a:hover { text-decoration: underline; }
+
+        /* Notification */
+        .notification {
+            position: fixed; top: 20px; right: 20px; padding: 15px 25px;
+            border-radius: 8px; color: white; font-weight: bold;
+            z-index: 4000; animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+        .notification.success { background: var(--success); }
+        .notification.error { background: var(--danger); }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.3rem; }
+            .container { padding: 15px; }
+            .modal-content { padding: 20px; }
+            .login-box { margin: 40px auto; padding: 25px; }
+        }
+    </style>
 </head>
 <body>
 
-<div id="status" class="status hidden"></div>
+    <!-- LOGIN SCREEN -->
+    <div id="loginScreen" class="container">
+        <div class="login-box">
+            <h1>🥋 ВОИН</h1>
+            <p class="subtitle">Система управления</p>
+            
 
-<!-- ВХОД -->
-<div id="loginView" class="login-box">
-  <h2>🥋 ВОИН — вход</h2>
-  <div class="err" id="loginErr"></div>
-  <input id="loginInput" placeholder="Логин" autocomplete="username">
-  <input id="passInput" type="password" placeholder="Пароль" autocomplete="current-password">
-  <button class="btn" id="loginBtn" onclick="doLogin()">Войти</button>
-  <p class="hint" style="text-align:center;margin-top:14px">Логин и пароль выдаёт тренер</p>
-</div>
-
-<!-- ПРИЛОЖЕНИЕ -->
-<div id="appView" class="hidden">
-<header><div class="wrap">
-  <div class="logo"><h1>🥋 ВОИН</h1><p>Карате-клуб — журнал оплат</p></div>
-  <div class="userbar"><span id="whoami"></span><button class="btn gray small" onclick="logout()">Выйти</button></div>
-</div></header>
-
-<div class="wrap">
-  <div class="tabs" id="tabsBar">
-    <button class="tab active" data-tab="journal" onclick="showTab('journal')">Журнал оплат</button>
-    <button class="tab" data-tab="students" id="tabStudents" onclick="showTab('students')">Ученики</button>
-    <button class="tab" data-tab="schedule" onclick="showTab('schedule')">Расписание</button>
-  </div>
-
-  <!-- ЖУРНАЛ -->
-  <div id="tab-journal" class="panel">
-    <h2>Журнал оплат</h2>
-    <div class="row" id="adminJournalTools">
-      <input type="date" id="newDate">
-      <button class="btn small" onclick="addDate()">+ Добавить дату тренировки</button>
-      <button class="btn gray small" onclick="removeLastDate()">Удалить последнюю дату</button>
-      <button class="btn gray small" onclick="loadData(true)">⟳ Обновить</button>
+            <div class="input-group">
+                <label>Логин</label>
+                <input type="text" id="username" placeholder="Введите логин">
+            </div>
+            <div class="input-group">
+                <label>Пароль</label>
+                <input type="password" id="password" placeholder="Введите пароль">
+            </div>
+            <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="handleLogin()">Войти</button>
+            <p id="errorMsg" style="color: var(--danger); margin-top: 15px; display: none;"></p>
+            
+            <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #333;">
+                <p class="text-gray" style="font-size: 0.8rem;">Логин и пароль выдаёт тренер клуба</p>
+            </div>
+        </div>
     </div>
-    <div class="scroll"><table id="journalTable"></table></div>
-    <div class="legend">
-      <span><span class="box" style="background:#27ae60"></span>абонемент (месяц)</span>
-      <span><span class="box" style="background:#c0392b"></span>разовая тренировка</span>
-      <span><span class="box" style="background:#3a3a3a"></span>не было / не оплачено</span>
+
+    <!-- ADMIN DASHBOARD -->
+    <div id="adminDashboard" class="container hidden">
+        <div class="header">
+            <h1>🥋 Панель Администратора</h1>
+            <button class="btn btn-outline" onclick="logout()">Выйти</button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('journal', this)">📊 Журнал оплат</button>
+            <button class="tab" onclick="switchTab('students', this)">👥 Ученики</button>
+            <button class="tab" onclick="switchTab('schedule', this)">📅 Расписание</button>
+        </div>
+
+        <!-- TAB: Journal -->
+        <div id="tabJournal">
+            <div class="flex-between mb-10">
+                <h2 style="color: var(--light); font-size: 1.2rem;">Журнал оплат тренировок</h2>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn btn-primary btn-sm" onclick="showAddDateModal()">+ Дата тренировки</button>
+                    <button class="btn btn-primary btn-sm" onclick="showAddModal()">+ Ученик</button>
+                </div>
+            </div>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <span class="legend-color" style="background: rgba(40,167,69,0.35); border: 1px solid var(--success);"></span>
+                    <span>Абонемент (3000₽/мес)</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: rgba(255,193,7,0.3); border: 1px solid var(--warning);"></span>
+                    <span>Разовая (300₽)</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: rgba(255,255,255,0.05); border: 1px solid #555;"></span>
+                    <span>Не оплачено</span>
+                </div>
+            </div>
+
+            <div class="journal-wrapper">
+                <table class="journal-table" id="journalTable">
+                    <thead id="journalHead"></thead>
+                    <tbody id="journalBody"></tbody>
+                </table>
+            </div>
+
+            <p class="text-gray" style="font-size: 0.8rem; margin-top: 10px;">
+                💡 Клик по ячейке — быстрая оплата (разовая). Правый клик — меню (абонемент / убрать / детали). Клик по дате — переименовать/удалить.
+            </p>
+        </div>
+
+        <!-- TAB: Students -->
+        <div id="tabStudents" class="hidden">
+            <div class="flex-between mb-20">
+                <h2 style="color: var(--light); font-size: 1.2rem;">Управление учениками</h2>
+                <button class="btn btn-primary btn-sm" onclick="showAddModal()">+ Добавить ученика</button>
+            </div>
+
+            <div class="journal-wrapper">
+                <table style="width:100%; border-collapse:collapse;">
+                    <thead>
+                        <tr>
+                            <th style="background:var(--darker);color:var(--primary);padding:12px;text-align:left;">Ученик</th>
+                            <th style="background:var(--darker);color:var(--primary);padding:12px;text-align:left;">Логин родителя</th>
+                            <th style="background:var(--darker);color:var(--primary);padding:12px;text-align:left;">Пароль</th>
+                            <th style="background:var(--darker);color:var(--primary);padding:12px;text-align:center;">Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsTableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB: Schedule -->
+        <div id="tabSchedule" class="hidden">
+            <div class="flex-between mb-20">
+                <h2 style="color: var(--light); font-size: 1.2rem;">Управление расписанием</h2>
+                <button class="btn btn-success btn-sm" onclick="saveSchedule()">💾 Сохранить</button>
+            </div>
+            <div id="scheduleEditor"></div>
+            <button class="btn btn-outline mt-20" onclick="addScheduleDay()">+ Добавить день</button>
+        </div>
     </div>
-    <p class="rule" id="clickRule">Клик по клетке: пусто → абонемент → разовая → пусто.</p>
-  </div>
 
-  <!-- УЧЕНИКИ -->
-  <div id="tab-students" class="panel hidden">
-    <h2>Ученики</h2>
-    <div class="row">
-      <input id="stName" placeholder="Фамилия Имя ученика" style="flex:2;min-width:200px">
-      <input id="stLogin" placeholder="Логин для родителя" style="flex:1;min-width:140px">
-      <input id="stPass" placeholder="Пароль" style="flex:1;min-width:120px">
-      <button class="btn small" onclick="addStudent()">+ Добавить</button>
+    <!-- PARENT DASHBOARD -->
+    <div id="parentDashboard" class="container hidden">
+        <div class="header">
+            <h1>🥋 Кабинет Родителя</h1>
+            <button class="btn btn-outline" onclick="logout()">Выйти</button>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <h3 style="color: var(--warning);">👤 Ученик: <span id="childNameDisplay"></span></h3>
+        </div>
+
+        <!-- Schedule -->
+        <div class="schedule-card">
+            <h3>📅 Расписание тренировок</h3>
+            <div id="parentScheduleDisplay" class="schedule-grid"></div>
+        </div>
+
+        <!-- Payment journal for parent -->
+        <div class="schedule-card" style="border-left-color: var(--success);">
+            <h3>📊 Оплата тренировок</h3>
+            <div class="legend" style="margin-top: 10px;">
+                <div class="legend-item">
+                    <span class="legend-color" style="background: rgba(40,167,69,0.35); border: 1px solid var(--success);"></span>
+                    <span>Абонемент</span>
+                </div>
+                <div class="legend-item">
+                    <span class="legend-color" style="background: rgba(255,193,7,0.3); border: 1px solid var(--warning);"></span>
+                    <span>Разовая</span>
+                </div>
+            </div>
+            <div class="journal-wrapper" style="margin-top: 10px;">
+                <table class="journal-table" id="parentJournalTable">
+                    <thead id="parentJournalHead"></thead>
+                    <tbody id="parentJournalBody"></tbody>
+                </table>
+            </div>
+        </div>
     </div>
-    <p class="hint">Логин должен быть уникальным. Если логин/пароль пустые — ученик добавится без доступа, выдадите позже.</p>
-    <div class="scroll"><table id="studentsTable"></table></div>
-    <h2 style="margin-top:24px">Массовое добавление</h2>
-    <p class="hint">По одному ученику в строке: <b>Фамилия Имя;логин;пароль</b></p>
-    <textarea id="bulkText" placeholder="Петров Алексей;petrov;karate2026&#10;Сидорова Мария;sidorova;more5678"></textarea>
-    <div class="row" style="margin-top:10px"><button class="btn small" onclick="bulkAdd()">Добавить всех</button><span class="msg" id="bulkMsg"></span></div>
-    <h2 style="margin-top:24px">Перенос данных из старой версии</h2>
-    <p class="hint">Откройте старую версию сайта на этом компьютере и нажмите кнопку — данные из браузера перенесутся в общую базу.</p>
-    <button class="btn gray small" onclick="importLocal()">Перенести данные из localStorage</button>
-    <span class="msg" id="importMsg"></span>
-  </div>
 
-  <!-- РАСПИСАНИЕ -->
-  <div id="tab-schedule" class="panel hidden">
-    <h2>Расписание тренировок</h2>
-    <div id="schedList"></div>
-    <div id="schedEdit" class="hidden">
-      <p class="hint">JSON расписания (дни и группы):</p>
-      <textarea id="schedJson"></textarea>
-      <div class="row" style="margin-top:10px"><button class="btn small" onclick="saveSchedule()">Сохранить расписание</button><span class="msg" id="schedMsg"></span></div>
+    <!-- MODAL: ADD STUDENT -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <h3>Добавить ученика</h3>
+            <div class="input-group">
+                <label>Имя ученика (Фамилия Имя)</label>
+                <input type="text" id="newName" placeholder="Иванов Иван">
+            </div>
+            <div class="input-group">
+                <label>Логин для родителя</label>
+                <input type="text" id="newLogin" placeholder="ivanov">
+            </div>
+            <div class="input-group">
+                <label>Пароль для родителя</label>
+                <input type="text" id="newPass" placeholder="пароль">
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-primary" onclick="addStudent()">Сохранить</button>
+                <button class="btn btn-outline" onclick="closeModals()">Отмена</button>
+            </div>
+        </div>
     </div>
-  </div>
-</div>
-</div>
 
-<script>
-const API = "https://script.google.com/macros/s/AKfycbyXZmDvaFxbOkfImGryxO8nqnUtV2aGz56viSAURNpWvvDyTLY63bqdNNbejFk3SndsEA/exec";
-let DB = {students:[],payments:[],dates:[],schedule:[]};
-let SESSION = null;
+    <!-- MODAL: ADD DATE -->
+    <div id="addDateModal" class="modal">
+        <div class="modal-content">
+            <h3>Добавить дату тренировки</h3>
+            <div class="input-group">
+                <label>Дата</label>
+                <input type="date" id="newDateValue">
+            </div>
+            <div class="input-group">
+                <label>Подпись (например: 02.сен)</label>
+                <input type="text" id="newDateLabel" placeholder="02.сен">
+            </div>
+            <p class="text-gray" style="font-size:0.8rem; margin-top:5px;">Подпись заполнится автоматически, но вы можете изменить.</p>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-primary" onclick="addTrainingDate()">Добавить</button>
+                <button class="btn btn-outline" onclick="closeModals()">Отмена</button>
+            </div>
+        </div>
+    </div>
 
-function $(id){return document.getElementById(id)}
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
-async function sha256(pass){
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pass));
-  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
-}
-function status(text, cls){
-  const el=$('status'); el.textContent=text; el.className='status '+(cls||'');
-  if(cls==='ok') setTimeout(()=>el.classList.add('hidden'),2500); else el.classList.remove('hidden');
-}
-async function api(payload){
-  const r = await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
-  return await r.json();
-}
+    <!-- MODAL: EDIT DATE -->
+    <div id="editDateModal" class="modal">
+        <div class="modal-content">
+            <h3>Редактировать дату</h3>
+            <input type="hidden" id="editDateId">
+            <div class="input-group">
+                <label>Дата</label>
+                <input type="date" id="editDateValue">
+            </div>
+            <div class="input-group">
+                <label>Подпись</label>
+                <input type="text" id="editDateLabel">
+            </div>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-primary" onclick="saveEditDate()">Сохранить</button>
+                <button class="btn btn-danger" onclick="deleteTrainingDate()">Удалить дату</button>
+                <button class="btn btn-outline" onclick="closeModals()">Отмена</button>
+            </div>
+        </div>
+    </div>
 
-async function doLogin(){
-  const login=$('loginInput').value.trim(), pass=$('passInput').value;
-  $('loginErr').textContent='';
-  if(!login||!pass){$('loginErr').textContent='Введите логин и пароль';return}
-  $('loginBtn').disabled=true; $('loginBtn').textContent='Проверка...';
-  try{
-    const res = await api({action:'login',login:login,password:pass});
-    if(res && res.ok){
-      SESSION={role:res.role||'parent',studentId:res.studentId,name:res.name,login:login,passHash:await sha256(pass)};
-      sessionStorage.setItem('karate_session',JSON.stringify(SESSION));
-      enterApp();
-    } else {
-      $('loginErr').textContent='Неверный логин или пароль';
-    }
-  }catch(e){ $('loginErr').textContent='Нет связи с базой. Проверьте интернет.'; }
-  $('loginBtn').disabled=false; $('loginBtn').textContent='Войти';
-}
-function logout(){ sessionStorage.removeItem('karate_session'); location.reload(); }
-$('passInput').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+    <!-- MODAL: CELL PAY -->
+    <div id="cellPayModal" class="modal">
+        <div class="modal-content">
+            <h3 id="cellPayTitle">Оплата</h3>
+            <input type="hidden" id="cellPayStudentId">
+            <input type="hidden" id="cellPayDateId">
+            <p id="cellPayInfo" class="text-gray mb-20"></p>
+            
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+                <button class="btn btn-success" onclick="setCellPay('monthly')">✅ Абонемент (3000₽)</button>
+                <button class="btn btn-warning" onclick="setCellPay('single')">💰 Разовая (300₽)</button>
+                <button class="btn btn-danger" onclick="setCellPay('none')" id="cellPayRemoveBtn">❌ Убрать оплату</button>
+            </div>
+            <button class="btn btn-outline" style="width:100%; margin-top: 15px;" onclick="closeModals()">Отмена</button>
+        </div>
+    </div>
 
-function isAdmin(){return SESSION && SESSION.role==='admin'}
+    <!-- CONTEXT MENU -->
+    <div id="contextMenu" class="context-menu">
+        <div class="context-menu-item" onclick="ctxAction('monthly')">✅ Абонемент (3000₽)</div>
+        <div class="context-menu-item" onclick="ctxAction('single')">💰 Разовая (300₽)</div>
+        <div class="context-menu-divider"></div>
+        <div class="context-menu-item" onclick="ctxAction('edit')">📝 Подробнее</div>
+        <div class="context-menu-item danger" onclick="ctxAction('remove')">❌ Убрать оплату</div>
+    </div>
 
-async function enterApp(){
-  $('loginView').classList.add('hidden');
-  $('appView').classList.remove('hidden');
-  $('whoami').textContent = isAdmin()? 'Администратор' : ('Родитель: '+SESSION.name);
-  if(!isAdmin()){
-    $('tabStudents').classList.add('hidden');
-    $('adminJournalTools').classList.add('hidden');
-    $('schedEdit').classList.add('hidden');
-    $('clickRule').textContent='Зелёный — оплачен абонемент, красный — разовая, серый — не оплачено.';
-    $('journalTable').classList.add('readonly');
-  }
-  await loadData();
-}
+    <!-- COOKIE BANNER -->
+    <div id="cookieBanner" class="cookie-banner hidden">
+        <p>🍪 Мы используем cookies и локальное хранилище для работы сайта. Продолжая использовать сайт, вы соглашаетесь с нашей <a href="privacy.html" target="_blank">Политикой конфиденциальности</a>.</p>
+        <div class="cookie-buttons">
+            <button class="btn btn-primary btn-sm" onclick="acceptCookies()">Принять</button>
+            <button class="btn btn-outline btn-sm" onclick="declineCookies()">Отклонить</button>
+        </div>
+    </div>
 
-async function loadData(manual){
-  status('Загрузка данных...');
-  try{
-    const res = await api({action:'getData',login:SESSION.login,passHash:SESSION.passHash});
-    if(res && !res.error){
-      DB.students=res.students||[]; DB.payments=res.payments||[];
-      DB.dates=res.dates||[]; DB.schedule=res.schedule||[];
-      DB.students.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
-      DB.dates.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-      renderAll(); status('Данные загружены','ok');
-    } else { status('Ошибка: '+(res&&res.error||'нет ответа'),'bad'); }
-  }catch(e){ status('Нет связи с базой','bad'); }
-}
-async function saveData(tables){
-  status('Сохранение...');
-  try{
-    const res = await api({action:'saveData',login:SESSION.login,passHash:SESSION.passHash,tables:tables});
-    if(res&&res.ok){status('Сохранено','ok');return true}
-    status('Ошибка сохранения','bad');return false;
-  }catch(e){status('Нет связи — не сохранено!','bad');return false}
-}
+    <!-- FOOTER -->
+    <footer class="footer">
+        <p>© 2026 ВОИН — Карате клуб</p>
+        <p style="margin-top: 8px;"><a href="privacy.html" target="_blank">Политика конфиденциальности</a></p>
+    </footer>
 
-function payFor(sid,did){return DB.payments.find(p=>String(p.student_id)===String(sid)&&String(p.date_id)===String(did))}
-function fmtDate(d){
-  const s=String(d).slice(0,10); const parts=s.split('-');
-  return parts.length===3? parts[2]+'.'+parts[1] : s;
-}
-function renderJournal(){
-  const t=$('journalTable');
-  let students=DB.students;
-  if(!isAdmin()) students=students.filter(s=>String(s.id)===String(SESSION.studentId));
-  let h='<tr><th style="text-align:left">Ученик</th>';
-  DB.dates.forEach(d=>h+='<th>'+esc(d.label||fmtDate(d.date))+'</th>');
-  h+='</tr>';
-  students.forEach(s=>{
-    h+='<tr><td class="name">'+esc(s.name)+'</td>';
-    DB.dates.forEach(d=>{
-      const p=payFor(s.id,d.id);
-      const cls=p? (p.kind==='monthly'?'monthly':'single'):'empty';
-      const mark=p? (p.kind==='monthly'?'А':'Р'):'';
-      h+='<td><span class="cell '+cls+'" onclick="cycleCell(\''+s.id+'\',\''+d.id+'\')">'+mark+'</span></td>';
-    });
-    h+='</tr>';
-  });
-  if(!students.length) h+='<tr><td class="name" style="color:#888">Нет учеников</td></tr>';
-  t.innerHTML=h;
-}
-async function cycleCell(sid,did){
-  if(!isAdmin())return;
-  const p=payFor(sid,did);
-  if(!p){ DB.payments.push({id:uid(),student_id:sid,date_id:did,kind:'monthly',amount:0}); }
-  else if(p.kind==='monthly'){ p.kind='single'; }
-  else { DB.payments=DB.payments.filter(x=>x!==p); }
-  renderJournal();
-  await saveData({payments:DB.payments});
-}
-async function addDate(){
-  const v=$('newDate').value; if(!v){alert('Выберите дату');return}
-  if(DB.dates.some(d=>String(d.date).slice(0,10)===v)){alert('Такая дата уже есть');return}
-  DB.dates.push({id:uid(),date:v,label:fmtDate(v)});
-  DB.dates.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  renderJournal();
-  await saveData({dates:DB.dates});
-}
-async function removeLastDate(){
-  if(!DB.dates.length)return;
-  const last=DB.dates[DB.dates.length-1];
-  if(!confirm('Удалить дату '+fmtDate(last.date)+' и все отметки за неё?'))return;
-  DB.dates.pop();
-  DB.payments=DB.payments.filter(p=>String(p.date_id)!==String(last.id));
-  renderJournal();
-  await saveData({dates:DB.dates,payments:DB.payments});
-}
+    <script>
+        // ==================== DATA LAYER (облако: Google Таблица) ====================
+        const API_URL = "https://script.google.com/macros/s/AKfycbyXZmDvaFxbOkfImGryxO8nqnUtV2aGz56viSAURNpWvvDyTLY63bqdNNbejFk3SndsEA/exec";
 
-function renderStudents(){
-  if(!isAdmin())return;
-  let h='<tr><th style="text-align:left">Имя</th><th>Логин</th><th>Доступ</th><th></th></tr>';
-  DB.students.forEach(s=>{
-    h+='<tr><td class="name">'+esc(s.name)+'</td><td>'+esc(s.parent_login||'—')+'</td>'
-      +'<td>'+(s.password_hash?'✅ есть':'⛔ нет')+'</td>'
-      +'<td><button class="btn red small" onclick="delStudent(\''+s.id+'\')">Удалить</button></td></tr>';
-  });
-  $('studentsTable').innerHTML=h;
-}
-async function addStudent(){
-  const name=$('stName').value.trim(), login=$('stLogin').value.trim(), pass=$('stPass').value;
-  if(!name){alert('Введите имя');return}
-  if(login && DB.students.some(s=>s.parent_login===login)){alert('Логин уже занят');return}
-  const hash = pass? await sha256(pass):'';
-  DB.students.push({id:uid(),name:name,parent_login:login,password_hash:hash,has_access:!!login,sort_order:DB.students.length});
-  $('stName').value='';$('stLogin').value='';$('stPass').value='';
-  renderStudents();renderJournal();
-  await saveData({students:DB.students});
-}
-async function bulkAdd(){
-  const lines=$('bulkText').value.split('\n').map(l=>l.trim()).filter(Boolean);
-  let added=0, skipped=[];
-  for(const line of lines){
-    const [name,login,pass]=line.split(';').map(x=>(x||'').trim());
-    if(!name){skipped.push(line);continue}
-    if(login && DB.students.some(s=>s.parent_login===login)){skipped.push(line+' (логин занят)');continue}
-    const hash=pass? await sha256(pass):'';
-    DB.students.push({id:uid(),name:name,parent_login:login||'',password_hash:hash,has_access:!!login,sort_order:DB.students.length});
-    added++;
-  }
-  renderStudents();renderJournal();
-  const ok=await saveData({students:DB.students});
-  $('bulkMsg').textContent=(ok?'Добавлено: '+added+'. ':'Ошибка сохранения. ')+(skipped.length?'Пропущено: '+skipped.join(', '):'');
-  if(ok)$('bulkText').value='';
-}
-async function delStudent(id){
-  const s=DB.students.find(x=>String(x.id)===String(id));
-  if(!confirm('Удалить ученика «'+s.name+'» и все его оплаты?'))return;
-  DB.students=DB.students.filter(x=>String(x.id)!==String(id));
-  DB.payments=DB.payments.filter(p=>String(p.student_id)!==String(id));
-  renderStudents();renderJournal();
-  await saveData({students:DB.students,payments:DB.payments});
-}
+        let CACHE = { students: [], payments: [], dates: [], schedule: [] };
+        let SESSION_LOGIN = null, SESSION_HASH = null;
 
-async function importLocal(){
-  let found=false;
-  try{
-    for(let i=0;i<localStorage.length;i++){
-      const key=localStorage.key(i);
-      let val; try{val=JSON.parse(localStorage.getItem(key))}catch(e){continue}
-      if(val && typeof val==='object'){
-        if(Array.isArray(val.students)&&val.students.length){
-          val.students.forEach(s=>{
-            if(!DB.students.some(x=>x.name===s.name)){
-              DB.students.push({id:s.id||uid(),name:s.name,parent_login:s.parent_login||s.login||'',password_hash:s.password_hash||'',has_access:true,sort_order:DB.students.length});
-              found=true;
-            }
-          });
+        async function sha256(pass) {
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pass));
+            return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
         }
-        if(Array.isArray(val.dates)&&val.dates.length){
-          val.dates.forEach(d=>{
-            const dd=d.date||d.d;
-            if(dd&&!DB.dates.some(x=>String(x.date).slice(0,10)===String(dd).slice(0,10))){
-              DB.dates.push({id:d.id||uid(),date:String(dd).slice(0,10),label:d.label||fmtDate(dd)});found=true;
-            }
-          });
+        async function api(payload) {
+            const r = await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            });
+            return await r.json();
         }
-        if(Array.isArray(val.payments)&&val.payments.length){
-          val.payments.forEach(p=>{
-            if(!DB.payments.some(x=>String(x.student_id)===String(p.student_id)&&String(x.date_id)===String(p.date_id))){
-              DB.payments.push({id:p.id||uid(),student_id:p.student_id,date_id:p.date_id,kind:p.kind||'single',amount:p.amount||0});found=true;
-            }
-          });
+
+        const DB = { students: 'students', payments: 'payments', schedule: 'schedule', dates: 'dates' };
+        function getDB(key) { return CACHE[key] || null; }
+        function setDB(key, data) { CACHE[key] = data; queueSave(key); }
+
+        let dirtyKeys = new Set(), saveTimer = null, saving = false;
+        function queueSave(key) {
+            dirtyKeys.add(key);
+            if (saveTimer) clearTimeout(saveTimer);
+            saveTimer = setTimeout(flushSave, 700);
         }
-      }
-    }
-  }catch(e){}
-  if(!found){$('importMsg').textContent='Данных старой версии в этом браузере не найдено. Откройте старую версию сайта на том компьютере, где вели журнал.';return}
-  DB.dates.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
-  renderAll();
-  const ok=await saveData({students:DB.students,dates:DB.dates,payments:DB.payments});
-  $('importMsg').textContent=ok?'Перенос завершён ✅':'Ошибка сохранения';
-}
+        async function flushSave() {
+            if (saving) { saveTimer = setTimeout(flushSave, 500); return; }
+            if (!dirtyKeys.size || !SESSION_LOGIN) return;
+            saving = true;
+            const keys = [...dirtyKeys]; dirtyKeys.clear();
+            const tables = {};
+            keys.forEach(k => {
+                if (k === 'students') {
+                    tables.students = CACHE.students.map((s, i) => ({
+                        id: s.id, name: s.name, parent_login: s.parentLogin || '',
+                        password_hash: s._hash || '', has_access: !!s.parentLogin, sort_order: i
+                    }));
+                } else if (k === 'payments') {
+                    tables.payments = CACHE.payments.map(p => ({
+                        id: p.id, student_id: p.studentId, date_id: p.dateId, kind: p.type, amount: p.amount
+                    }));
+                } else if (k === 'dates') {
+                    tables.dates = CACHE.dates.map(d => ({ id: d.id, date: d.date, label: d.label }));
+                } else if (k === 'schedule') {
+                    tables.schedule = [{ id: '1', data: JSON.stringify(CACHE.schedule) }];
+                }
+            });
+            try {
+                const res = await api({ action: 'saveData', login: SESSION_LOGIN, passHash: SESSION_HASH, tables });
+                if (res && res.ok) notify('☁️ Сохранено');
+                else { keys.forEach(k => dirtyKeys.add(k)); notify('Ошибка сохранения!', 'error'); }
+            } catch (e) {
+                keys.forEach(k => dirtyKeys.add(k));
+                notify('Нет связи! Не сохранено.', 'error');
+            }
+            saving = false;
+            if (dirtyKeys.size) saveTimer = setTimeout(flushSave, 1500);
+        }
 
-function renderSchedule(){
-  let data=[];
-  try{ const row=DB.schedule[0]; data=row? (typeof row.data==='string'? JSON.parse(row.data):row.data):[] }catch(e){}
-  let h='';
-  (data||[]).forEach(item=>{
-    h+='<div class="sched-item"><b>'+esc(item.days)+'</b><br>';
-    (item.groups||[]).forEach(g=>h+=esc(g.time)+' — '+esc(g.name)+'<br>');
-    h+='</div>';
-  });
-  $('schedList').innerHTML=h||'<p class="hint">Расписание пока не задано</p>';
-  if(isAdmin()){ $('schedEdit').classList.remove('hidden'); $('schedJson').value=JSON.stringify(data,null,2); }
-}
-async function saveSchedule(){
-  let parsed;
-  try{parsed=JSON.parse($('schedJson').value)}catch(e){$('schedMsg').textContent='Ошибка JSON: '+e.message;return}
-  DB.schedule=[{id:'1',data:JSON.stringify(parsed)}];
-  renderSchedule();
-  const ok=await saveData({schedule:DB.schedule});
-  $('schedMsg').textContent=ok?'Сохранено ✅':'Ошибка';
-}
+        async function loadCloud() {
+            const res = await api({ action: 'getData', login: SESSION_LOGIN, passHash: SESSION_HASH });
+            if (!res || res.error) throw new Error(res && res.error || 'no data');
+            const order = {};
+            (res.students || []).forEach(s => order[String(s.id)] = Number(s.sort_order) || 0);
+            CACHE.students = (res.students || []).map(s => ({
+                id: String(s.id), name: s.name, parentLogin: s.parent_login || '',
+                parentPass: '', _hash: s.password_hash || ''
+            })).sort((a, b) => (order[a.id] || 0) - (order[b.id] || 0));
+            CACHE.payments = (res.payments || []).map(p => ({
+                id: String(p.id), studentId: String(p.student_id), dateId: String(p.date_id),
+                type: p.kind, amount: Number(p.amount) || 0
+            }));
+            CACHE.dates = (res.dates || []).map(d => ({
+                id: String(d.id), date: String(d.date).slice(0, 10), label: d.label
+            })).sort((a, b) => a.date.localeCompare(b.date));
+            try {
+                const row = (res.schedule || [])[0];
+                CACHE.schedule = row ? (typeof row.data === 'string' ? JSON.parse(row.data) : row.data) : [];
+            } catch (e) { CACHE.schedule = []; }
+            if (!CACHE.schedule || !CACHE.schedule.length) {
+                CACHE.schedule = [{ id: '1', days: 'Понедельник / Среда / Пятница',
+                    groups: [ { name: 'Младшая группа (5-8 лет)', time: '18:00' },
+                              { name: 'Старшая группа (9-14 лет)', time: '16:00' } ] }];
+            }
+        }
 
-function showTab(name){
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
-  ['journal','students','schedule'].forEach(n=>$('tab-'+n).classList.toggle('hidden',n!==name));
-}
-function renderAll(){renderJournal();renderStudents();renderSchedule()}
+        // ==================== AUTH ====================
+        
+        let currentStudentId = null;
+        let currentRole = null;
+        let ctxTarget = null;
 
-(async function(){
-  const saved=sessionStorage.getItem('karate_session');
-  if(saved){ try{SESSION=JSON.parse(saved); await enterApp(); return}catch(e){} }
-})();
-</script>
+        window.handleLogin = async () => {
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value.trim();
+            if (!user || !pass) { showError('Заполните все поля'); return; }
+            const btn = document.querySelector('#loginScreen .btn-primary');
+            btn.disabled = true; btn.textContent = 'Проверка...';
+            try {
+                const res = await api({ action: 'login', login: user, password: pass });
+                if (res && res.ok) {
+                    SESSION_LOGIN = user;
+                    SESSION_HASH = await sha256(pass);
+                    currentRole = res.role;
+                    currentStudentId = res.studentId ? String(res.studentId) : null;
+                    await loadCloud();
+                    if (currentRole === 'admin') {
+                        showScreen('adminDashboard');
+                        renderJournal();
+                        renderStudentsTable();
+                        renderScheduleEditor();
+                    } else {
+                        const found = CACHE.students.find(s => s.id === currentStudentId);
+                        if (!found) { showError('Ученик не найден в базе'); btn.disabled=false; btn.textContent='Войти'; return; }
+                        showScreen('parentDashboard');
+                        renderParentView(found);
+                    }
+                } else {
+                    showError('Неверный логин или пароль');
+                }
+            } catch (e) {
+                showError('Нет связи с базой. Проверьте интернет.');
+            }
+            btn.disabled = false; btn.textContent = 'Войти';
+        };
+
+        function showError(msg) {
+            const err = document.getElementById('errorMsg');
+            err.textContent = msg;
+            err.style.display = 'block';
+            setTimeout(() => { err.style.display = 'none'; }, 4000);
+        }
+
+        window.logout = () => {
+            currentRole = null;
+            currentStudentId = null;
+            SESSION_LOGIN = null; SESSION_HASH = null;
+            CACHE = { students: [], payments: [], dates: [], schedule: [] };
+            document.getElementById('username').value = '';
+            document.getElementById('password').value = '';
+            showScreen('loginScreen');
+        };
+
+        function showScreen(id) {
+            ['loginScreen','adminDashboard','parentDashboard'].forEach(s => {
+                document.getElementById(s).classList.add('hidden');
+            });
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        // ==================== NOTIFICATIONS ====================
+
+        function notify(message, type = 'success') {
+            const n = document.createElement('div');
+            n.className = `notification ${type}`;
+            n.textContent = message;
+            document.body.appendChild(n);
+            setTimeout(() => n.remove(), 2500);
+        }
+
+        // ==================== TABS ====================
+
+        window.switchTab = (tab, btn) => {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            ['tabJournal','tabStudents','tabSchedule'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.remove('hidden');
+        };
+
+        // ==================== JOURNAL (ГЛАВНАЯ ТАБЛИЦА) ====================
+
+        function getPayment(studentId, dateId) {
+            const payments = getDB(DB.payments) || [];
+            return payments.find(p => p.studentId === studentId && p.dateId === dateId) || null;
+        }
+
+        function renderJournal() {
+            const students = getDB(DB.students) || [];
+            const dates = getDB(DB.dates) || [];
+            const thead = document.getElementById('journalHead');
+            const tbody = document.getElementById('journalBody');
+
+            let headHtml = '<tr><th class="name-col">Дата / Фамилия</th>';
+            dates.forEach(d => {
+                headHtml += `<th ondblclick="editDate('${d.id}')" title="Двойной клик — редактировать" style="cursor:pointer; min-width:58px;">${esc(d.label)}</th>`;
+            });
+            headHtml += '<th style="background:var(--darker);color:var(--primary);padding:10px 6px;min-width:70px;">Был</th>';
+            headHtml += '<th class="actions-col" style="background:var(--darker);">+</th>';
+            headHtml += '</tr>';
+            thead.innerHTML = headHtml;
+
+            if (students.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="${dates.length + 3}" class="text-center text-gray" style="padding:30px;">Нет учеников</td></tr>`;
+                return;
+            }
+
+            let bodyHtml = '';
+            students.forEach(student => {
+                bodyHtml += `<tr>`;
+                bodyHtml += `<td class="name-col" title="${esc(student.name)}">${esc(student.name)}</td>`;
+                
+                let attendedCount = 0;
+                dates.forEach(d => {
+                    const pay = getPayment(student.id, d.id);
+                    let cellClass = 'pay-cell not-paid';
+                    let cellContent = '·';
+                    
+                    if (pay) {
+                        attendedCount++;
+                        if (pay.type === 'monthly') {
+                            cellClass = 'pay-cell paid';
+                            cellContent = '✓';
+                        } else {
+                            cellClass = 'pay-cell paid-single';
+                            cellContent = '300';
+                        }
+                    }
+                    
+                    bodyHtml += `<td class="${cellClass}" 
+                        onclick="quickPay('${student.id}','${d.id}')" 
+                        oncontextmenu="openCtxMenu(event,'${student.id}','${d.id}')"
+                        title="${pay ? (pay.type === 'monthly' ? 'Абонемент 3000₽' : 'Разовая 300₽') : 'Не оплачено — клик для оплаты'}"
+                    >${cellContent}</td>`;
+                });
+
+                // Столбец "Был"
+                const attendedPercent = dates.length > 0 ? Math.round((attendedCount / dates.length) * 100) : 0;
+                const attendedColor = attendedPercent >= 70 ? 'var(--success)' : (attendedPercent >= 40 ? 'var(--warning)' : 'var(--danger)');
+                bodyHtml += `<td style="text-align:center; font-weight:bold; color:${attendedColor}; min-width:70px;">${attendedCount}/${dates.length}</td>`;
+
+                bodyHtml += `<td class="actions-col">
+                    <button class="btn btn-sm btn-danger" onclick="deleteStudent('${student.id}')" title="Удалить" style="padding:3px 8px;">🗑️</button>
+                </td>`;
+                bodyHtml += '</tr>';
+            });
+
+            bodyHtml += `<tr style="border-top: 2px solid var(--primary);">`;
+            bodyHtml += `<td class="name-col" style="color: var(--gray); font-size: 0.8rem;">Добавить дату →</td>`;
+            bodyHtml += `<td colspan="${dates.length + 2}" style="text-align:center; padding: 8px;">
+                <button class="btn btn-sm btn-primary" onclick="showAddDateModal()">+ Дата тренировки</button>
+            </td>`;
+            bodyHtml += '</tr>';
+
+            tbody.innerHTML = bodyHtml;
+        }
+
+        // Quick pay — left click
+        window.quickPay = (studentId, dateId) => {
+            const pay = getPayment(studentId, dateId);
+            if (pay) {
+                openCellPayModal(studentId, dateId);
+            } else {
+                setPayment(studentId, dateId, 'single');
+            }
+        };
+
+        function setPayment(studentId, dateId, type) {
+            let payments = getDB(DB.payments) || [];
+            payments = payments.filter(p => !(p.studentId === studentId && p.dateId === dateId));
+            
+            if (type !== 'none') {
+                const amount = type === 'monthly' ? 3000 : 300;
+                payments.push({
+                    id: 'p' + Date.now() + Math.random().toString(36).substr(2,4),
+                    studentId, dateId, type, amount
+                });
+            }
+            
+            setDB(DB.payments, payments);
+            renderJournal();
+        }
+
+        // Context menu — right click
+        window.openCtxMenu = (e, studentId, dateId) => {
+            e.preventDefault();
+            ctxTarget = { studentId, dateId };
+            const menu = document.getElementById('contextMenu');
+            menu.style.left = e.pageX + 'px';
+            menu.style.top = e.pageY + 'px';
+            menu.classList.add('active');
+        };
+
+        window.ctxAction = (action) => {
+            document.getElementById('contextMenu').classList.remove('active');
+            if (!ctxTarget) return;
+            
+            if (action === 'remove') {
+                setPayment(ctxTarget.studentId, ctxTarget.dateId, 'none');
+                notify('Оплата убрана');
+            } else if (action === 'monthly') {
+                setPayment(ctxTarget.studentId, ctxTarget.dateId, 'monthly');
+                notify('Абонемент отмечен');
+            } else if (action === 'single') {
+                setPayment(ctxTarget.studentId, ctxTarget.dateId, 'single');
+                notify('Разовая оплата отмечена');
+            } else if (action === 'edit') {
+                openCellPayModal(ctxTarget.studentId, ctxTarget.dateId);
+            }
+            ctxTarget = null;
+        };
+
+        document.addEventListener('click', () => {
+            document.getElementById('contextMenu').classList.remove('active');
+        });
+
+        function openCellPayModal(studentId, dateId) {
+            const students = getDB(DB.students);
+            const dates = getDB(DB.dates);
+            const student = students.find(s => s.id === studentId);
+            const date = dates.find(d => d.id === dateId);
+            const pay = getPayment(studentId, dateId);
+
+            document.getElementById('cellPayTitle').textContent = `${student.name} — ${date.label}`;
+            document.getElementById('cellPayStudentId').value = studentId;
+            document.getElementById('cellPayDateId').value = dateId;
+            
+            const info = pay 
+                ? `Текущая оплата: ${pay.type === 'monthly' ? 'Абонемент (3000₽)' : 'Разовая (300₽)'}`
+                : 'Не оплачено';
+            document.getElementById('cellPayInfo').textContent = info;
+            document.getElementById('cellPayRemoveBtn').style.display = pay ? 'block' : 'none';
+            
+            document.getElementById('cellPayModal').classList.add('active');
+        }
+
+        window.setCellPay = (type) => {
+            const studentId = document.getElementById('cellPayStudentId').value;
+            const dateId = document.getElementById('cellPayDateId').value;
+            setPayment(studentId, dateId, type);
+            closeModals();
+            if (type === 'none') notify('Оплата убрана');
+            else if (type === 'monthly') notify('Абонемент отмечен!');
+            else notify('Разовая оплата!');
+        };
+
+        // ==================== TRAINING DATES ====================
+
+        window.showAddDateModal = () => {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('newDateValue').value = today;
+            document.getElementById('newDateLabel').value = generateLabel(today);
+            document.getElementById('addDateModal').classList.add('active');
+        };
+
+        document.getElementById('newDateValue').addEventListener('change', function() {
+            document.getElementById('newDateLabel').value = generateLabel(this.value);
+        });
+
+        function generateLabel(dateStr) {
+            if (!dateStr) return '';
+            const months = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+            const d = new Date(dateStr + 'T00:00:00');
+            const day = String(d.getDate()).padStart(2, '0');
+            const mon = months[d.getMonth()];
+            return `${day}.${mon}`;
+        }
+
+        window.addTrainingDate = () => {
+            const dateVal = document.getElementById('newDateValue').value;
+            const label = document.getElementById('newDateLabel').value.trim();
+            
+            if (!dateVal || !label) { notify('Заполните все поля', 'error'); return; }
+
+            const dates = getDB(DB.dates) || [];
+            dates.push({
+                id: 'd' + Date.now(),
+                date: dateVal,
+                label: label
+            });
+            dates.sort((a, b) => a.date.localeCompare(b.date));
+            setDB(DB.dates, dates);
+            
+            closeModals();
+            renderJournal();
+            notify('Дата добавлена!');
+        };
+
+        window.editDate = (dateId) => {
+            const dates = getDB(DB.dates);
+            const d = dates.find(x => x.id === dateId);
+            if (!d) return;
+            document.getElementById('editDateId').value = dateId;
+            document.getElementById('editDateValue').value = d.date;
+            document.getElementById('editDateLabel').value = d.label;
+            document.getElementById('editDateModal').classList.add('active');
+        };
+
+        window.saveEditDate = () => {
+            const id = document.getElementById('editDateId').value;
+            const dates = getDB(DB.dates);
+            const idx = dates.findIndex(d => d.id === id);
+            if (idx === -1) return;
+            dates[idx].date = document.getElementById('editDateValue').value;
+            dates[idx].label = document.getElementById('editDateLabel').value.trim();
+            dates.sort((a, b) => a.date.localeCompare(b.date));
+            setDB(DB.dates, dates);
+            closeModals();
+            renderJournal();
+            notify('Дата обновлена');
+        };
+
+        window.deleteTrainingDate = () => {
+            if (!confirm('Удалить эту дату и все связанные оплаты?')) return;
+            const id = document.getElementById('editDateId').value;
+            let dates = getDB(DB.dates);
+            dates = dates.filter(d => d.id !== id);
+            setDB(DB.dates, dates);
+            
+            let payments = getDB(DB.payments);
+            payments = payments.filter(p => p.dateId !== id);
+            setDB(DB.payments, payments);
+            
+            closeModals();
+            renderJournal();
+            notify('Дата удалена');
+        };
+
+        // ==================== STUDENTS ====================
+
+        function renderStudentsTable() {
+            const students = getDB(DB.students) || [];
+            const tbody = document.getElementById('studentsTableBody');
+            
+            if (students.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center text-gray" style="padding:30px;">Нет учеников</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = students.map(s => `
+                <tr>
+                    <td style="padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.1);">
+                        <input class="edit-input" value="${esc(s.name)}" onchange="updateStudent('${s.id}','name',this.value)">
+                    </td>
+                    <td style="padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.1);">
+                        <input class="edit-input" value="${esc(s.parentLogin)}" onchange="updateStudent('${s.id}','parentLogin',this.value)">
+                    </td>
+                    <td style="padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.1);">
+                        <input class="edit-input" type="password" value="" placeholder="${s._hash ? '•••••• (новый для смены)' : 'задайте пароль'}" onchange="updateStudent('${s.id}','parentPass',this.value)">
+                    </td>
+                    <td style="padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.1); text-align:center;">
+                        <button class="btn btn-sm btn-danger" onclick="deleteStudent('${s.id}')">🗑️ Удалить</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        window.updateStudent = async (id, field, value) => {
+            const students = getDB(DB.students);
+            const idx = students.findIndex(s => s.id === id);
+            if (idx !== -1) {
+                if (field === 'parentPass') {
+                    if (value) { students[idx]._hash = await sha256(value); students[idx].parentPass = ''; }
+                } else {
+                    students[idx][field] = value;
+                }
+                setDB(DB.students, students);
+                renderJournal();
+                notify('Обновлено');
+            }
+        };
+
+        window.deleteStudent = (id) => {
+            if (!confirm('Удалить ученика и все его оплаты?')) return;
+            let students = getDB(DB.students);
+            students = students.filter(s => s.id !== id);
+            setDB(DB.students, students);
+            
+            let payments = getDB(DB.payments);
+            payments = payments.filter(p => p.studentId !== id);
+            setDB(DB.payments, payments);
+            
+            renderStudentsTable();
+            renderJournal();
+            notify('Ученик удалён');
+        };
+
+        // ==================== ADD STUDENT MODAL ====================
+
+        window.showAddModal = () => {
+            document.getElementById('newName').value = '';
+            document.getElementById('newLogin').value = '';
+            document.getElementById('newPass').value = '';
+            document.getElementById('addModal').classList.add('active');
+        };
+
+        window.closeModals = () => {
+            document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+        };
+
+        window.addStudent = async () => {
+            const name = document.getElementById('newName').value.trim();
+            const login = document.getElementById('newLogin').value.trim();
+            const pass = document.getElementById('newPass').value.trim();
+
+            if (!name || !login || !pass) { notify('Заполните все поля!', 'error'); return; }
+
+            const students = getDB(DB.students);
+            if (students.some(s => s.parentLogin === login)) {
+                notify('Логин уже занят!', 'error'); return;
+            }
+
+            const _hash = await sha256(pass);
+            students.push({ id: 's' + Date.now(), name, parentLogin: login, parentPass: '', _hash });
+            setDB(DB.students, students);
+            
+            closeModals();
+            renderStudentsTable();
+            renderJournal();
+            notify('Ученик добавлен!');
+        };
+
+        // ==================== SCHEDULE EDITOR ====================
+
+        function renderScheduleEditor() {
+            const schedule = getDB(DB.schedule);
+            const editor = document.getElementById('scheduleEditor');
+            
+            editor.innerHTML = schedule.map((item, idx) => `
+                <div class="schedule-editor">
+                    <div class="flex-between mb-10">
+                        <h4 style="color: var(--warning);">Блок ${idx + 1}</h4>
+                        <button class="btn btn-sm btn-danger" onclick="removeScheduleDay(${idx})">Удалить блок</button>
+                    </div>
+                    <div class="schedule-editor-row">
+                        <label>Дни:</label>
+                        <input type="text" value="${esc(item.days)}" onchange="updateScheduleField(${idx},'days',this.value)">
+                    </div>
+                    <div style="margin-top:10px;">
+                        <label class="text-gray" style="font-size:0.85rem;">Группы:</label>
+                        ${item.groups.map((g, gIdx) => `
+                            <div class="schedule-editor-row" style="margin-top:8px;">
+                                <input type="text" value="${esc(g.name)}" onchange="updateScheduleGroup(${idx},${gIdx},'name',this.value)" style="flex:2;">
+                                <input type="text" value="${esc(g.time)}" onchange="updateScheduleGroup(${idx},${gIdx},'time',this.value)" style="flex:1; max-width:100px;">
+                                <button class="btn btn-sm btn-danger" onclick="removeScheduleGroup(${idx},${gIdx})" style="padding:5px 8px;">✕</button>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="btn btn-sm btn-outline mt-10" onclick="addScheduleGroup(${idx})">+ Группа</button>
+                </div>
+            `).join('');
+        }
+
+        window.updateScheduleField = (idx, field, value) => {
+            const s = getDB(DB.schedule); s[idx][field] = value; setDB(DB.schedule, s);
+        };
+        window.updateScheduleGroup = (di, gi, field, value) => {
+            const s = getDB(DB.schedule); s[di].groups[gi][field] = value; setDB(DB.schedule, s);
+        };
+        window.addScheduleDay = () => {
+            const s = getDB(DB.schedule);
+            s.push({ id: Date.now().toString(), days: 'Новые дни', groups: [{ name: 'Группа', time: '00:00' }] });
+            setDB(DB.schedule, s); renderScheduleEditor();
+        };
+        window.removeScheduleDay = (idx) => {
+            if (!confirm('Удалить блок?')) return;
+            const s = getDB(DB.schedule); s.splice(idx, 1); setDB(DB.schedule, s); renderScheduleEditor();
+        };
+        window.addScheduleGroup = (di) => {
+            const s = getDB(DB.schedule); s[di].groups.push({ name: 'Группа', time: '00:00' });
+            setDB(DB.schedule, s); renderScheduleEditor();
+        };
+        window.removeScheduleGroup = (di, gi) => {
+            const s = getDB(DB.schedule); s[di].groups.splice(gi, 1); setDB(DB.schedule, s); renderScheduleEditor();
+        };
+        window.saveSchedule = () => { setDB(DB.schedule, getDB(DB.schedule)); notify('Расписание сохраняется...'); };
+
+        // ==================== PARENT VIEW ====================
+
+        function renderParentView(student) {
+            document.getElementById('childNameDisplay').textContent = student.name;
+            
+            const schedule = getDB(DB.schedule);
+            document.getElementById('parentScheduleDisplay').innerHTML = schedule.map(item => `
+                <div class="schedule-item">
+                    <h4>${esc(item.days)}</h4>
+                    ${item.groups.map(g => `<p>👤 ${esc(g.name)}: <span class="time">${esc(g.time)}</span></p>`).join('')}
+                </div>
+            `).join('');
+
+            const dates = getDB(DB.dates) || [];
+            const thead = document.getElementById('parentJournalHead');
+            const tbody = document.getElementById('parentJournalBody');
+
+            let headHtml = '<tr><th class="name-col">Дата / Фамилия</th>';
+            dates.forEach(d => {
+                headHtml += `<th style="min-width:58px;">${esc(d.label)}</th>`;
+            });
+            headHtml += '<th style="background:var(--darker);color:var(--primary);padding:10px 6px;min-width:70px;">Был</th>';
+            headHtml += '</tr>';
+            thead.innerHTML = headHtml;
+
+            let bodyHtml = '<tr>';
+            bodyHtml += `<td class="name-col">${esc(student.name)}</td>`;
+            
+            let attendedCount = 0;
+            dates.forEach(d => {
+                const pay = getPayment(student.id, d.id);
+                let cellClass = 'pay-cell not-paid';
+                let cellContent = '·';
+                if (pay) {
+                    attendedCount++;
+                    if (pay.type === 'monthly') { cellClass = 'pay-cell paid'; cellContent = '✓'; }
+                    else { cellClass = 'pay-cell paid-single'; cellContent = '300'; }
+                }
+                bodyHtml += `<td class="${cellClass}" title="${pay ? (pay.type === 'monthly' ? 'Абонемент' : 'Разовая') : 'Не оплачено'}">${cellContent}</td>`;
+            });
+            
+            const attendedPercent = dates.length > 0 ? Math.round((attendedCount / dates.length) * 100) : 0;
+            const attendedColor = attendedPercent >= 70 ? 'var(--success)' : (attendedPercent >= 40 ? 'var(--warning)' : 'var(--danger)');
+            bodyHtml += `<td style="text-align:center; font-weight:bold; color:${attendedColor}; min-width:70px;">${attendedCount}/${dates.length}</td>`;
+            
+            bodyHtml += '</tr>';
+            tbody.innerHTML = bodyHtml;
+        }
+
+        // ==================== COOKIE ====================
+
+        function initCookieBanner() {
+            if (!localStorage.getItem('cookie_consent')) {
+                document.getElementById('cookieBanner').classList.remove('hidden');
+            }
+        }
+        window.acceptCookies = () => {
+            localStorage.setItem('cookie_consent', JSON.stringify({ accepted: true, date: new Date().toISOString() }));
+            document.getElementById('cookieBanner').classList.add('hidden');
+        };
+        window.declineCookies = () => {
+            localStorage.setItem('cookie_consent', JSON.stringify({ accepted: false, date: new Date().toISOString() }));
+            document.getElementById('cookieBanner').classList.add('hidden');
+        };
+        initCookieBanner();
+
+        // ==================== UTILS ====================
+
+        function esc(str) {
+            if (!str) return '';
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModals();
+            });
+        });
+
+        document.getElementById('password').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleLogin();
+        });
+        document.getElementById('username').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') handleLogin();
+        });
+    </script>
 </body>
 </html>
