@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Карате-клуб ВОИН — журнал оплат</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Segoe UI',Tahoma,sans-serif;background:#1a1a1a;color:#e8e8e8;min-height:100vh}
+.wrap{max-width:1200px;margin:0 auto;padding:16px}
+header{background:linear-gradient(135deg,#111 0%,#2d2d2d 100%);border-bottom:2px solid #d4af37;padding:14px 0}
+header .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+.logo h1{color:#d4af37;font-size:1.5rem}
+.logo p{color:#aaa;font-size:.85rem}
+.tabs{display:flex;gap:8px;margin:18px 0;flex-wrap:wrap}
+.tab{background:#2d2d2d;color:#ccc;border:1px solid #444;padding:10px 22px;border-radius:6px;cursor:pointer;font-size:1rem}
+.tab.active{background:#d4af37;color:#1a1a1a;font-weight:bold;border-color:#d4af37}
+.panel{background:#242424;border:1px solid #3a3a3a;border-radius:10px;padding:18px;margin-bottom:18px}
+h2{color:#d4af37;margin-bottom:14px;font-size:1.2rem}
+table{width:100%;border-collapse:collapse;background:#2d2d2d;border-radius:8px;overflow:hidden}
+th{background:#111;color:#d4af37;padding:10px 8px;font-size:.85rem;text-align:center;border:1px solid #3a3a3a}
+td{padding:6px 8px;border:1px solid #3a3a3a;text-align:center;font-size:.9rem}
+td.name{text-align:left;white-space:nowrap;font-weight:500}
+.cell{width:34px;height:30px;cursor:pointer;border-radius:4px;display:inline-block;line-height:30px}
+.cell.empty{background:#3a3a3a}
+.cell.monthly{background:#27ae60;color:#fff;font-weight:bold}
+.cell.single{background:#c0392b;color:#fff;font-weight:bold}
+.readonly .cell{cursor:default}
+.legend{margin-top:12px;color:#bbb;font-size:.9rem;display:flex;gap:18px;flex-wrap:wrap;align-items:center}
+.legend span.box{display:inline-block;width:16px;height:16px;border-radius:3px;vertical-align:-3px;margin-right:6px}
+.rule{margin-top:10px;color:#888;font-size:.85rem}
+input,select,textarea{background:#1a1a1a;color:#e8e8e8;border:1px solid #555;border-radius:6px;padding:10px;font-size:1rem;font-family:inherit}
+input:focus,textarea:focus{outline:none;border-color:#d4af37}
+.btn{background:#d4af37;color:#1a1a1a;border:none;padding:10px 22px;border-radius:6px;font-weight:bold;font-size:1rem;cursor:pointer}
+.btn:hover{background:#f4c542}
+.btn.gray{background:#444;color:#ddd}
+.btn.red{background:#c0392b;color:#fff}
+.btn.small{padding:6px 12px;font-size:.85rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.login-box{max-width:380px;margin:80px auto;background:#242424;border:1px solid #3a3a3a;border-radius:12px;padding:30px}
+.login-box h2{text-align:center}
+.login-box input{width:100%;margin-bottom:12px}
+.login-box .btn{width:100%}
+.err{color:#e74c3c;font-size:.9rem;min-height:1.2em;margin-bottom:8px;text-align:center}
+.msg{color:#27ae60;font-size:.9rem;min-height:1.2em;margin-bottom:8px}
+.hidden{display:none!important}
+.scroll{overflow-x:auto}
+.status{position:fixed;top:10px;right:10px;background:#333;border:1px solid #555;color:#ddd;padding:8px 14px;border-radius:6px;font-size:.85rem;z-index:99}
+.status.ok{border-color:#27ae60}.status.bad{border-color:#c0392b}
+.sched-item{background:#2d2d2d;border:1px solid #3a3a3a;border-radius:8px;padding:14px;margin-bottom:10px}
+.sched-item b{color:#d4af37}
+textarea{width:100%;min-height:120px}
+.hint{color:#888;font-size:.85rem;margin:6px 0 10px}
+.userbar{color:#aaa;font-size:.9rem;display:flex;gap:12px;align-items:center}
+@media(max-width:700px){th,td{padding:4px;font-size:.75rem}.cell{width:26px;height:24px;line-height:24px}}
+</style>
+</head>
+<body>
+
+<div id="status" class="status hidden"></div>
+
+<!-- ВХОД -->
+<div id="loginView" class="login-box">
+  <h2>🥋 ВОИН — вход</h2>
+  <div class="err" id="loginErr"></div>
+  <input id="loginInput" placeholder="Логин" autocomplete="username">
+  <input id="passInput" type="password" placeholder="Пароль" autocomplete="current-password">
+  <button class="btn" id="loginBtn" onclick="doLogin()">Войти</button>
+  <p class="hint" style="text-align:center;margin-top:14px">Логин и пароль выдаёт тренер</p>
+</div>
+
+<!-- ПРИЛОЖЕНИЕ -->
+<div id="appView" class="hidden">
+<header><div class="wrap">
+  <div class="logo"><h1>🥋 ВОИН</h1><p>Карате-клуб — журнал оплат</p></div>
+  <div class="userbar"><span id="whoami"></span><button class="btn gray small" onclick="logout()">Выйти</button></div>
+</div></header>
+
+<div class="wrap">
+  <div class="tabs" id="tabsBar">
+    <button class="tab active" data-tab="journal" onclick="showTab('journal')">Журнал оплат</button>
+    <button class="tab" data-tab="students" id="tabStudents" onclick="showTab('students')">Ученики</button>
+    <button class="tab" data-tab="schedule" onclick="showTab('schedule')">Расписание</button>
+  </div>
+
+  <!-- ЖУРНАЛ -->
+  <div id="tab-journal" class="panel">
+    <h2>Журнал оплат</h2>
+    <div class="row" id="adminJournalTools">
+      <input type="date" id="newDate">
+      <button class="btn small" onclick="addDate()">+ Добавить дату тренировки</button>
+      <button class="btn gray small" onclick="removeLastDate()">Удалить последнюю дату</button>
+      <button class="btn gray small" onclick="loadData(true)">⟳ Обновить</button>
+    </div>
+    <div class="scroll"><table id="journalTable"></table></div>
+    <div class="legend">
+      <span><span class="box" style="background:#27ae60"></span>абонемент (месяц)</span>
+      <span><span class="box" style="background:#c0392b"></span>разовая тренировка</span>
+      <span><span class="box" style="background:#3a3a3a"></span>не было / не оплачено</span>
+    </div>
+    <p class="rule" id="clickRule">Клик по клетке: пусто → абонемент → разовая → пусто.</p>
+  </div>
+
+  <!-- УЧЕНИКИ -->
+  <div id="tab-students" class="panel hidden">
+    <h2>Ученики</h2>
+    <div class="row">
+      <input id="stName" placeholder="Фамилия Имя ученика" style="flex:2;min-width:200px">
+      <input id="stLogin" placeholder="Логин для родителя" style="flex:1;min-width:140px">
+      <input id="stPass" placeholder="Пароль" style="flex:1;min-width:120px">
+      <button class="btn small" onclick="addStudent()">+ Добавить</button>
+    </div>
+    <p class="hint">Логин должен быть уникальным. Если логин/пароль пустые — ученик добавится без доступа, выдадите позже.</p>
+    <div class="scroll"><table id="studentsTable"></table></div>
+    <h2 style="margin-top:24px">Массовое добавление</h2>
+    <p class="hint">По одному ученику в строке: <b>Фамилия Имя;логин;пароль</b></p>
+    <textarea id="bulkText" placeholder="Петров Алексей;petrov;karate2026&#10;Сидорова Мария;sidorova;more5678"></textarea>
+    <div class="row" style="margin-top:10px"><button class="btn small" onclick="bulkAdd()">Добавить всех</button><span class="msg" id="bulkMsg"></span></div>
+    <h2 style="margin-top:24px">Перенос данных из старой версии</h2>
+    <p class="hint">Откройте старую версию сайта на этом компьютере и нажмите кнопку — данные из браузера перенесутся в общую базу.</p>
+    <button class="btn gray small" onclick="importLocal()">Перенести данные из localStorage</button>
+    <span class="msg" id="importMsg"></span>
+  </div>
+
+  <!-- РАСПИСАНИЕ -->
+  <div id="tab-schedule" class="panel hidden">
+    <h2>Расписание тренировок</h2>
+    <div id="schedList"></div>
+    <div id="schedEdit" class="hidden">
+      <p class="hint">JSON расписания (дни и группы):</p>
+      <textarea id="schedJson"></textarea>
+      <div class="row" style="margin-top:10px"><button class="btn small" onclick="saveSchedule()">Сохранить расписание</button><span class="msg" id="schedMsg"></span></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const API = "https://script.google.com/macros/s/AKfycbyXZmDvaFxbOkfImGryxO8nqnUtV2aGz56viSAURNpWvvDyTLY63bqdNNbejFk3SndsEA/exec";
+let DB = {students:[],payments:[],dates:[],schedule:[]};
+let SESSION = null;
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+async function sha256(pass){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pass));
+  return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function status(text, cls){
+  const el=$('status'); el.textContent=text; el.className='status '+(cls||'');
+  if(cls==='ok') setTimeout(()=>el.classList.add('hidden'),2500); else el.classList.remove('hidden');
+}
+async function api(payload){
+  const r = await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});
+  return await r.json();
+}
+
+async function doLogin(){
+  const login=$('loginInput').value.trim(), pass=$('passInput').value;
+  $('loginErr').textContent='';
+  if(!login||!pass){$('loginErr').textContent='Введите логин и пароль';return}
+  $('loginBtn').disabled=true; $('loginBtn').textContent='Проверка...';
+  try{
+    const res = await api({action:'login',login:login,password:pass});
+    if(res && res.ok){
+      SESSION={role:res.role||'parent',studentId:res.studentId,name:res.name,login:login,passHash:await sha256(pass)};
+      sessionStorage.setItem('karate_session',JSON.stringify(SESSION));
+      enterApp();
+    } else {
+      $('loginErr').textContent='Неверный логин или пароль';
+    }
+  }catch(e){ $('loginErr').textContent='Нет связи с базой. Проверьте интернет.'; }
+  $('loginBtn').disabled=false; $('loginBtn').textContent='Войти';
+}
+function logout(){ sessionStorage.removeItem('karate_session'); location.reload(); }
+$('passInput').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
+
+function isAdmin(){return SESSION && SESSION.role==='admin'}
+
+async function enterApp(){
+  $('loginView').classList.add('hidden');
+  $('appView').classList.remove('hidden');
+  $('whoami').textContent = isAdmin()? 'Администратор' : ('Родитель: '+SESSION.name);
+  if(!isAdmin()){
+    $('tabStudents').classList.add('hidden');
+    $('adminJournalTools').classList.add('hidden');
+    $('schedEdit').classList.add('hidden');
+    $('clickRule').textContent='Зелёный — оплачен абонемент, красный — разовая, серый — не оплачено.';
+    $('journalTable').classList.add('readonly');
+  }
+  await loadData();
+}
+
+async function loadData(manual){
+  status('Загрузка данных...');
+  try{
+    const res = await api({action:'getData',login:SESSION.login,passHash:SESSION.passHash});
+    if(res && !res.error){
+      DB.students=res.students||[]; DB.payments=res.payments||[];
+      DB.dates=res.dates||[]; DB.schedule=res.schedule||[];
+      DB.students.sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
+      DB.dates.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+      renderAll(); status('Данные загружены','ok');
+    } else { status('Ошибка: '+(res&&res.error||'нет ответа'),'bad'); }
+  }catch(e){ status('Нет связи с базой','bad'); }
+}
+async function saveData(tables){
+  status('Сохранение...');
+  try{
+    const res = await api({action:'saveData',login:SESSION.login,passHash:SESSION.passHash,tables:tables});
+    if(res&&res.ok){status('Сохранено','ok');return true}
+    status('Ошибка сохранения','bad');return false;
+  }catch(e){status('Нет связи — не сохранено!','bad');return false}
+}
+
+function payFor(sid,did){return DB.payments.find(p=>String(p.student_id)===String(sid)&&String(p.date_id)===String(did))}
+function fmtDate(d){
+  const s=String(d).slice(0,10); const parts=s.split('-');
+  return parts.length===3? parts[2]+'.'+parts[1] : s;
+}
+function renderJournal(){
+  const t=$('journalTable');
+  let students=DB.students;
+  if(!isAdmin()) students=students.filter(s=>String(s.id)===String(SESSION.studentId));
+  let h='<tr><th style="text-align:left">Ученик</th>';
+  DB.dates.forEach(d=>h+='<th>'+esc(d.label||fmtDate(d.date))+'</th>');
+  h+='</tr>';
+  students.forEach(s=>{
+    h+='<tr><td class="name">'+esc(s.name)+'</td>';
+    DB.dates.forEach(d=>{
+      const p=payFor(s.id,d.id);
+      const cls=p? (p.kind==='monthly'?'monthly':'single'):'empty';
+      const mark=p? (p.kind==='monthly'?'А':'Р'):'';
+      h+='<td><span class="cell '+cls+'" onclick="cycleCell(\''+s.id+'\',\''+d.id+'\')">'+mark+'</span></td>';
+    });
+    h+='</tr>';
+  });
+  if(!students.length) h+='<tr><td class="name" style="color:#888">Нет учеников</td></tr>';
+  t.innerHTML=h;
+}
+async function cycleCell(sid,did){
+  if(!isAdmin())return;
+  const p=payFor(sid,did);
+  if(!p){ DB.payments.push({id:uid(),student_id:sid,date_id:did,kind:'monthly',amount:0}); }
+  else if(p.kind==='monthly'){ p.kind='single'; }
+  else { DB.payments=DB.payments.filter(x=>x!==p); }
+  renderJournal();
+  await saveData({payments:DB.payments});
+}
+async function addDate(){
+  const v=$('newDate').value; if(!v){alert('Выберите дату');return}
+  if(DB.dates.some(d=>String(d.date).slice(0,10)===v)){alert('Такая дата уже есть');return}
+  DB.dates.push({id:uid(),date:v,label:fmtDate(v)});
+  DB.dates.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  renderJournal();
+  await saveData({dates:DB.dates});
+}
+async function removeLastDate(){
+  if(!DB.dates.length)return;
+  const last=DB.dates[DB.dates.length-1];
+  if(!confirm('Удалить дату '+fmtDate(last.date)+' и все отметки за неё?'))return;
+  DB.dates.pop();
+  DB.payments=DB.payments.filter(p=>String(p.date_id)!==String(last.id));
+  renderJournal();
+  await saveData({dates:DB.dates,payments:DB.payments});
+}
+
+function renderStudents(){
+  if(!isAdmin())return;
+  let h='<tr><th style="text-align:left">Имя</th><th>Логин</th><th>Доступ</th><th></th></tr>';
+  DB.students.forEach(s=>{
+    h+='<tr><td class="name">'+esc(s.name)+'</td><td>'+esc(s.parent_login||'—')+'</td>'
+      +'<td>'+(s.password_hash?'✅ есть':'⛔ нет')+'</td>'
+      +'<td><button class="btn red small" onclick="delStudent(\''+s.id+'\')">Удалить</button></td></tr>';
+  });
+  $('studentsTable').innerHTML=h;
+}
+async function addStudent(){
+  const name=$('stName').value.trim(), login=$('stLogin').value.trim(), pass=$('stPass').value;
+  if(!name){alert('Введите имя');return}
+  if(login && DB.students.some(s=>s.parent_login===login)){alert('Логин уже занят');return}
+  const hash = pass? await sha256(pass):'';
+  DB.students.push({id:uid(),name:name,parent_login:login,password_hash:hash,has_access:!!login,sort_order:DB.students.length});
+  $('stName').value='';$('stLogin').value='';$('stPass').value='';
+  renderStudents();renderJournal();
+  await saveData({students:DB.students});
+}
+async function bulkAdd(){
+  const lines=$('bulkText').value.split('\n').map(l=>l.trim()).filter(Boolean);
+  let added=0, skipped=[];
+  for(const line of lines){
+    const [name,login,pass]=line.split(';').map(x=>(x||'').trim());
+    if(!name){skipped.push(line);continue}
+    if(login && DB.students.some(s=>s.parent_login===login)){skipped.push(line+' (логин занят)');continue}
+    const hash=pass? await sha256(pass):'';
+    DB.students.push({id:uid(),name:name,parent_login:login||'',password_hash:hash,has_access:!!login,sort_order:DB.students.length});
+    added++;
+  }
+  renderStudents();renderJournal();
+  const ok=await saveData({students:DB.students});
+  $('bulkMsg').textContent=(ok?'Добавлено: '+added+'. ':'Ошибка сохранения. ')+(skipped.length?'Пропущено: '+skipped.join(', '):'');
+  if(ok)$('bulkText').value='';
+}
+async function delStudent(id){
+  const s=DB.students.find(x=>String(x.id)===String(id));
+  if(!confirm('Удалить ученика «'+s.name+'» и все его оплаты?'))return;
+  DB.students=DB.students.filter(x=>String(x.id)!==String(id));
+  DB.payments=DB.payments.filter(p=>String(p.student_id)!==String(id));
+  renderStudents();renderJournal();
+  await saveData({students:DB.students,payments:DB.payments});
+}
+
+async function importLocal(){
+  let found=false;
+  try{
+    for(let i=0;i<localStorage.length;i++){
+      const key=localStorage.key(i);
+      let val; try{val=JSON.parse(localStorage.getItem(key))}catch(e){continue}
+      if(val && typeof val==='object'){
+        if(Array.isArray(val.students)&&val.students.length){
+          val.students.forEach(s=>{
+            if(!DB.students.some(x=>x.name===s.name)){
+              DB.students.push({id:s.id||uid(),name:s.name,parent_login:s.parent_login||s.login||'',password_hash:s.password_hash||'',has_access:true,sort_order:DB.students.length});
+              found=true;
+            }
+          });
+        }
+        if(Array.isArray(val.dates)&&val.dates.length){
+          val.dates.forEach(d=>{
+            const dd=d.date||d.d;
+            if(dd&&!DB.dates.some(x=>String(x.date).slice(0,10)===String(dd).slice(0,10))){
+              DB.dates.push({id:d.id||uid(),date:String(dd).slice(0,10),label:d.label||fmtDate(dd)});found=true;
+            }
+          });
+        }
+        if(Array.isArray(val.payments)&&val.payments.length){
+          val.payments.forEach(p=>{
+            if(!DB.payments.some(x=>String(x.student_id)===String(p.student_id)&&String(x.date_id)===String(p.date_id))){
+              DB.payments.push({id:p.id||uid(),student_id:p.student_id,date_id:p.date_id,kind:p.kind||'single',amount:p.amount||0});found=true;
+            }
+          });
+        }
+      }
+    }
+  }catch(e){}
+  if(!found){$('importMsg').textContent='Данных старой версии в этом браузере не найдено. Откройте старую версию сайта на том компьютере, где вели журнал.';return}
+  DB.dates.sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  renderAll();
+  const ok=await saveData({students:DB.students,dates:DB.dates,payments:DB.payments});
+  $('importMsg').textContent=ok?'Перенос завершён ✅':'Ошибка сохранения';
+}
+
+function renderSchedule(){
+  let data=[];
+  try{ const row=DB.schedule[0]; data=row? (typeof row.data==='string'? JSON.parse(row.data):row.data):[] }catch(e){}
+  let h='';
+  (data||[]).forEach(item=>{
+    h+='<div class="sched-item"><b>'+esc(item.days)+'</b><br>';
+    (item.groups||[]).forEach(g=>h+=esc(g.time)+' — '+esc(g.name)+'<br>');
+    h+='</div>';
+  });
+  $('schedList').innerHTML=h||'<p class="hint">Расписание пока не задано</p>';
+  if(isAdmin()){ $('schedEdit').classList.remove('hidden'); $('schedJson').value=JSON.stringify(data,null,2); }
+}
+async function saveSchedule(){
+  let parsed;
+  try{parsed=JSON.parse($('schedJson').value)}catch(e){$('schedMsg').textContent='Ошибка JSON: '+e.message;return}
+  DB.schedule=[{id:'1',data:JSON.stringify(parsed)}];
+  renderSchedule();
+  const ok=await saveData({schedule:DB.schedule});
+  $('schedMsg').textContent=ok?'Сохранено ✅':'Ошибка';
+}
+
+function showTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
+  ['journal','students','schedule'].forEach(n=>$('tab-'+n).classList.toggle('hidden',n!==name));
+}
+function renderAll(){renderJournal();renderStudents();renderSchedule()}
+
+(async function(){
+  const saved=sessionStorage.getItem('karate_session');
+  if(saved){ try{SESSION=JSON.parse(saved); await enterApp(); return}catch(e){} }
+})();
+</script>
+</body>
+</html>
