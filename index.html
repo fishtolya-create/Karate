@@ -1375,5 +1375,44 @@
         document.getElementById('password').addEventListener('keypress', e => { if (e.key === 'Enter') handleLogin(); });
         document.getElementById('username').addEventListener('keypress', e => { if (e.key === 'Enter') handleLogin(); });
     </script>
+    <script>
+    // ===== ПАТЧ: полный календарь дек2026–май2027 + понятные подписи дат =====
+    (function(){
+        const MONTHS_GEN = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+        function normDate(v){
+            const s = String(v == null ? '' : v);
+            if (s.indexOf('T') !== -1){
+                const d = new Date(s);
+                return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+            }
+            return s.slice(0,10);
+        }
+        window.generateLabel = function(dateStr){
+            const ds = normDate(dateStr);
+            if (!ds) return '';
+            const p = ds.split('-');
+            return Number(p[2]) + ' ' + MONTHS_GEN[Number(p[1])-1];
+        };
+        const baseLoad = window.loadCloud;
+        window.loadCloud = async function(){
+            await baseLoad();
+            const merged = [], seen = new Set();
+            (CACHE.dates || []).forEach(function(d){
+                const ds = normDate(d.date);
+                if (!ds || seen.has(ds)) return;
+                seen.add(ds);
+                merged.push({ id:d.id, date:ds, label:window.generateLabel(ds) });
+            });
+            PRELOADED_DATES.forEach(function(p){
+                if (seen.has(p.date)) return;
+                seen.add(p.date);
+                merged.push({ id:p.id, date:p.date, label:window.generateLabel(p.date) });
+            });
+            merged.sort(function(a,b){ return a.date.localeCompare(b.date); });
+            CACHE.dates = merged;
+            if (currentRole === 'admin') queueSave('dates');
+        };
+    })();
+    </script>
 </body>
 </html>
