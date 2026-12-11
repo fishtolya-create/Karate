@@ -355,6 +355,47 @@
             to { transform: translateX(0); opacity: 1; }
         }
 
+        /* ===== НОВЫЕ СОСТОЯНИЯ КЛЕТОК ===== */
+        .pay-cell.st-unpaid{background:rgba(220,53,69,0.4);color:#ffb3bb;font-weight:bold;font-size:.75rem;}
+        .pay-cell.st-single{background:rgba(255,140,0,0.4);color:#ffc078;font-weight:bold;font-size:.75rem;}
+        .pay-cell.st-sub{background:rgba(40,167,69,0.4);color:#7dffa0;font-weight:bold;font-size:1rem;}
+        .pay-cell.st-sick{background:rgba(23,162,184,0.4);color:#8fe3f0;font-weight:bold;font-size:.95rem;}
+        .journal-table tbody tr:hover td.pay-cell.st-unpaid{background:rgba(220,53,69,0.55);}
+        .journal-table tbody tr:hover td.pay-cell.st-single{background:rgba(255,140,0,0.55);}
+        .journal-table tbody tr:hover td.pay-cell.st-sub{background:rgba(40,167,69,0.55);}
+        .journal-table tbody tr:hover td.pay-cell.st-sick{background:rgba(23,162,184,0.55);}
+        .month-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:15px;}
+        .month-btn{padding:8px 16px;background:rgba(255,255,255,0.05);border:1px solid #444;color:var(--gray);cursor:pointer;border-radius:6px;font-weight:bold;font-size:.9rem;transition:.2s;}
+        .month-btn:hover{border-color:var(--primary);color:var(--light);}
+        .month-btn.active{background:var(--primary);color:#fff;border-color:var(--primary);}
+        .doc-cell{width:64px;height:40px;min-width:64px;cursor:pointer;text-align:center;font-size:1.1rem;user-select:none;transition:.15s;}
+        .doc-cell:hover{background:rgba(255,255,255,0.08);}
+        .doc-ok{background:rgba(40,167,69,0.35);color:#7dffa0;font-weight:bold;}
+        .doc-no{background:rgba(220,53,69,0.35);color:#ffb3bb;font-weight:bold;}
+        .badge-alert{display:inline-block;background:var(--danger);color:#fff;border-radius:50%;width:20px;height:20px;line-height:20px;text-align:center;font-size:.8rem;font-weight:bold;margin-left:6px;animation:pulse 1.5s infinite;}
+        @keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+        .sub-card{background:rgba(0,0,0,0.25);border-radius:10px;padding:20px;margin-bottom:12px;border-left:5px solid var(--gray);}
+        .sub-card.active{border-left-color:var(--success);}
+        .sub-card.none{border-left-color:var(--danger);}
+        .sub-card h4{margin-bottom:8px;}
+        .sub-big{font-size:1.6rem;font-weight:bold;}
+        .info-box{background:rgba(255,193,7,0.08);border:1px solid rgba(255,193,7,0.35);border-radius:8px;padding:18px;margin-top:15px;font-size:.9rem;line-height:1.6;color:#e8e8e8;}
+        .info-box b{color:var(--warning);}
+
+        /* Скроллбары в стиле сайта */
+        .journal-wrapper::-webkit-scrollbar{height:10px;width:10px;}
+        .journal-wrapper::-webkit-scrollbar-track{background:#16213e;border-radius:5px;}
+        .journal-wrapper::-webkit-scrollbar-thumb{background:var(--primary);border-radius:5px;}
+        .journal-wrapper::-webkit-scrollbar-thumb:hover{background:#ff6b81;}
+        .journal-wrapper{scrollbar-width:thin;scrollbar-color:var(--primary) #16213e;}
+        body::-webkit-scrollbar{width:10px;}
+        body::-webkit-scrollbar-track{background:var(--dark);}
+        body::-webkit-scrollbar-thumb{background:#3a3a5c;border-radius:5px;}
+        body::-webkit-scrollbar-thumb:hover{background:var(--primary);}
+        .modal-content::-webkit-scrollbar{width:8px;}
+        .modal-content::-webkit-scrollbar-track{background:#16213e;}
+        .modal-content::-webkit-scrollbar-thumb{background:var(--primary);border-radius:4px;}
+
         /* Responsive */
         @media (max-width: 768px) {
             .header h1 { font-size: 1.3rem; }
@@ -371,7 +412,6 @@
         <div class="login-box">
             <h1>🥋 ВОИН</h1>
             <p class="subtitle">Система управления</p>
-            
 
             <div class="input-group">
                 <label>Логин</label>
@@ -383,7 +423,7 @@
             </div>
             <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="handleLogin()">Войти</button>
             <p id="errorMsg" style="color: var(--danger); margin-top: 15px; display: none;"></p>
-            
+
             <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #333;">
                 <p class="text-gray" style="font-size: 0.8rem;">Логин и пароль выдаёт тренер клуба</p>
             </div>
@@ -402,6 +442,8 @@
             <button class="tab active" onclick="switchTab('journal', this)">📊 Журнал оплат</button>
             <button class="tab" onclick="switchTab('students', this)">👥 Ученики</button>
             <button class="tab" onclick="switchTab('schedule', this)">📅 Расписание</button>
+            <button class="tab" onclick="switchTab('subs', this)">💳 Абонементы</button>
+            <button class="tab" id="docsTabBtn" onclick="switchTab('docs', this)">📁 Документы<span id="docsAlert" class="badge-alert hidden">!</span></button>
         </div>
 
         <!-- TAB: Journal -->
@@ -414,19 +456,13 @@
                 </div>
             </div>
 
+            <div class="month-bar" id="monthBar"></div>
             <div class="legend">
-                <div class="legend-item">
-                    <span class="legend-color" style="background: rgba(40,167,69,0.35); border: 1px solid var(--success);"></span>
-                    <span>Абонемент (3000₽/мес)</span>
-                </div>
-                <div class="legend-item">
-                    <span class="legend-color" style="background: rgba(255,193,7,0.3); border: 1px solid var(--warning);"></span>
-                    <span>Разовая (300₽)</span>
-                </div>
-                <div class="legend-item">
-                    <span class="legend-color" style="background: rgba(255,255,255,0.05); border: 1px solid #555;"></span>
-                    <span>Не оплачено</span>
-                </div>
+                <div class="legend-item"><span class="legend-color" style="background: rgba(40,167,69,0.4); border: 1px solid var(--success);"></span><span>✓ Абонемент (13 трен.)</span></div>
+                <div class="legend-item"><span class="legend-color" style="background: rgba(255,140,0,0.4); border: 1px solid #ff8c00;"></span><span>300 Разовая оплачена</span></div>
+                <div class="legend-item"><span class="legend-color" style="background: rgba(220,53,69,0.4); border: 1px solid var(--danger);"></span><span>Был, не оплатил</span></div>
+                <div class="legend-item"><span class="legend-color" style="background: rgba(23,162,184,0.4); border: 1px solid #17a2b8;"></span><span>Б Болел (справка)</span></div>
+                <div class="legend-item"><span class="legend-color" style="background: transparent; border: 1px solid #555;"></span><span>Не было</span></div>
             </div>
 
             <div class="journal-wrapper">
@@ -437,7 +473,7 @@
             </div>
 
             <p class="text-gray" style="font-size: 0.8rem; margin-top: 10px;">
-                💡 Клик по ячейке — быстрая оплата (разовая). Правый клик — меню (абонемент / убрать / детали). Клик по дате — переименовать/удалить.
+                💡 Клик или правый клик по клетке — меню со всеми вариантами. Двойной клик по дате — изменить/удалить дату. «Б» ставится только внутри абонемента (нужна справка) — день переносится в конец абонемента.
             </p>
         </div>
 
@@ -472,6 +508,26 @@
             <div id="scheduleEditor"></div>
             <button class="btn btn-outline mt-20" onclick="addScheduleDay()">+ Добавить день</button>
         </div>
+
+        <!-- TAB: Subs -->
+        <div id="tabSubs" class="hidden">
+            <h2 style="color: var(--light); font-size: 1.2rem;" class="mb-20">Абонементы учеников</h2>
+            <div id="subsListAdmin"></div>
+        </div>
+
+        <!-- TAB: Docs -->
+        <div id="tabDocs" class="hidden">
+            <div class="flex-between mb-20">
+                <h2 style="color: var(--light); font-size: 1.2rem;">Документы учеников</h2>
+            </div>
+            <p class="text-gray mb-10" style="font-size:.85rem;">Клик по клетке: ✅ сдано → ❌ не сдано → пусто (не отмечено). Кнопка под именем переключает «Свидетельство ↔ Паспорт ребёнка».</p>
+            <div class="journal-wrapper">
+                <table class="journal-table" id="docsTable">
+                    <thead id="docsHead"></thead>
+                    <tbody id="docsBody"></tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
     <!-- PARENT DASHBOARD -->
@@ -485,6 +541,15 @@
             <h3 style="color: var(--warning);">👤 Ученик: <span id="childNameDisplay"></span></h3>
         </div>
 
+        <!-- Subscription status -->
+        <div id="parentSubCard"></div>
+
+        <!-- Documents -->
+        <div class="schedule-card" style="border-left-color: var(--primary);">
+            <h3>📁 Документы <span id="parentDocsAlert" class="badge-alert hidden">!</span></h3>
+            <div id="parentDocsList"></div>
+        </div>
+
         <!-- Schedule -->
         <div class="schedule-card">
             <h3>📅 Расписание тренировок</h3>
@@ -494,21 +559,26 @@
         <!-- Payment journal for parent -->
         <div class="schedule-card" style="border-left-color: var(--success);">
             <h3>📊 Оплата тренировок</h3>
+            <div class="month-bar" id="parentMonthBar" style="margin-top:10px;"></div>
             <div class="legend" style="margin-top: 10px;">
-                <div class="legend-item">
-                    <span class="legend-color" style="background: rgba(40,167,69,0.35); border: 1px solid var(--success);"></span>
-                    <span>Абонемент</span>
-                </div>
-                <div class="legend-item">
-                    <span class="legend-color" style="background: rgba(255,193,7,0.3); border: 1px solid var(--warning);"></span>
-                    <span>Разовая</span>
-                </div>
+                <div class="legend-item"><span class="legend-color" style="background: rgba(40,167,69,0.4); border: 1px solid var(--success);"></span><span>✓ Абонемент</span></div>
+                <div class="legend-item"><span class="legend-color" style="background: rgba(255,140,0,0.4); border: 1px solid #ff8c00;"></span><span>300 Разовая</span></div>
+                <div class="legend-item"><span class="legend-color" style="background: rgba(220,53,69,0.4); border: 1px solid var(--danger);"></span><span>Был, не оплатил</span></div>
+                <div class="legend-item"><span class="legend-color" style="background: rgba(23,162,184,0.4); border: 1px solid #17a2b8;"></span><span>Б Болел (со справкой)</span></div>
+                <div class="legend-item"><span class="legend-color" style="background: transparent; border: 1px solid #555;"></span><span>Не было</span></div>
             </div>
             <div class="journal-wrapper" style="margin-top: 10px;">
                 <table class="journal-table" id="parentJournalTable">
                     <thead id="parentJournalHead"></thead>
                     <tbody id="parentJournalBody"></tbody>
                 </table>
+            </div>
+            <div class="info-box">
+                <b>ℹ️ Как работает оплата — прочитайте обязательно:</b><br>
+                • <b>Абонемент = 13 тренировок</b>, считается от даты оплаты (если оплата в день без тренировки — от ближайшей предыдущей тренировки). Может переходить на следующий месяц.<br>
+                • Если ребёнок несколько дней не оплачивал и пропускал, а потом купил абонемент — <b>абонемент действует только от дня, когда ребёнок снова начал ходить</b>. Пропущенные неоплаченные дни задним числом не покрываются.<br>
+                • Пропуск во время абонемента <b>сгорает</b>. Переносится только по <b>справке</b>: тренер отмечает «Б», и день переносится в конец абонемента.<br>
+                • 🟢 зелёный — оплачено абонементом, 🟠 оранжевый — разовая оплата, 🔴 красный — был, но не оплатил, 🔵 «Б» — болел со справкой, прозрачный — не было.
             </div>
         </div>
     </div>
@@ -577,30 +647,15 @@
         </div>
     </div>
 
-    <!-- MODAL: CELL PAY -->
-    <div id="cellPayModal" class="modal">
-        <div class="modal-content">
-            <h3 id="cellPayTitle">Оплата</h3>
-            <input type="hidden" id="cellPayStudentId">
-            <input type="hidden" id="cellPayDateId">
-            <p id="cellPayInfo" class="text-gray mb-20"></p>
-            
-            <div style="display: flex; flex-direction: column; gap: 10px;">
-                <button class="btn btn-success" onclick="setCellPay('monthly')">✅ Абонемент (3000₽)</button>
-                <button class="btn btn-warning" onclick="setCellPay('single')">💰 Разовая (300₽)</button>
-                <button class="btn btn-danger" onclick="setCellPay('none')" id="cellPayRemoveBtn">❌ Убрать оплату</button>
-            </div>
-            <button class="btn btn-outline" style="width:100%; margin-top: 15px;" onclick="closeModals()">Отмена</button>
-        </div>
-    </div>
-
     <!-- CONTEXT MENU -->
     <div id="contextMenu" class="context-menu">
-        <div class="context-menu-item" onclick="ctxAction('monthly')">✅ Абонемент (3000₽)</div>
-        <div class="context-menu-item" onclick="ctxAction('single')">💰 Разовая (300₽)</div>
+        <div class="context-menu-item" onclick="ctxAction('unpaid')">🔴 Был, не оплатил</div>
+        <div class="context-menu-item" onclick="ctxAction('single')">🟠 Разовая оплачена (300₽)</div>
+        <div class="context-menu-item" onclick="ctxAction('sub')">🟢 Абонемент — 13 тренировок отсюда</div>
+        <div class="context-menu-item" onclick="ctxAction('sick')">🔵 Б — болел (справка, перенос дня)</div>
         <div class="context-menu-divider"></div>
-        <div class="context-menu-item" onclick="ctxAction('edit')">📝 Подробнее</div>
-        <div class="context-menu-item danger" onclick="ctxAction('remove')">❌ Убрать оплату</div>
+        <div class="context-menu-item danger" onclick="ctxAction('clear')">⚪ Очистить (не было)</div>
+        <div class="context-menu-item danger" id="ctxCancelSub" onclick="ctxAction('cancelsub')">🗑 Отменить абонемент от этой даты</div>
     </div>
 
     <!-- COOKIE BANNER -->
@@ -617,19 +672,130 @@
         <p>© 2026 ВОИН — Карате клуб</p>
         <p style="margin-top: 8px;"><a href="privacy.html" target="_blank">Политика конфиденциальности</a></p>
     </footer>
-
     <script>
-        // ==================== DATA LAYER (облако: Google Таблица) ====================
+        // ==================== КОНФИГ ====================
         const API_URL = "https://script.google.com/macros/s/AKfycbyXZmDvaFxbOkfImGryxO8nqnUtV2aGz56viSAURNpWvvDyTLY63bqdNNbejFk3SndsEA/exec";
+        const SUB_LENGTH = 13; // абонемент = 13 тренировок
+        const MONTH_NAMES = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 
-        let CACHE = { students: [], payments: [], dates: [], schedule: [] };
+        // Календарь тренировок Пн/Ср/Пт: декабрь 2026 — май 2027 (летом тренировок нет).
+        // Зальётся в базу автоматически при первом входе админа, если лист Dates пуст.
+        const PRELOADED_DATES = [
+            // Декабрь 2026
+            {id:'d20261202',date:'2026-12-02',label:'02.дек'},
+            {id:'d20261204',date:'2026-12-04',label:'04.дек'},
+            {id:'d20261207',date:'2026-12-07',label:'07.дек'},
+            {id:'d20261209',date:'2026-12-09',label:'09.дек'},
+            {id:'d20261211',date:'2026-12-11',label:'11.дек'},
+            {id:'d20261214',date:'2026-12-14',label:'14.дек'},
+            {id:'d20261216',date:'2026-12-16',label:'16.дек'},
+            {id:'d20261218',date:'2026-12-18',label:'18.дек'},
+            {id:'d20261221',date:'2026-12-21',label:'21.дек'},
+            {id:'d20261223',date:'2026-12-23',label:'23.дек'},
+            {id:'d20261225',date:'2026-12-25',label:'25.дек'},
+            {id:'d20261228',date:'2026-12-28',label:'28.дек'},
+            {id:'d20261230',date:'2026-12-30',label:'30.дек'},
+            // Январь 2027 (праздники — тренировки есть)
+            {id:'d20270101',date:'2027-01-01',label:'01.янв'},
+            {id:'d20270104',date:'2027-01-04',label:'04.янв'},
+            {id:'d20270106',date:'2027-01-06',label:'06.янв'},
+            {id:'d20270108',date:'2027-01-08',label:'08.янв'},
+            {id:'d20270111',date:'2027-01-11',label:'11.янв'},
+            {id:'d20270113',date:'2027-01-13',label:'13.янв'},
+            {id:'d20270115',date:'2027-01-15',label:'15.янв'},
+            {id:'d20270118',date:'2027-01-18',label:'18.янв'},
+            {id:'d20270120',date:'2027-01-20',label:'20.янв'},
+            {id:'d20270122',date:'2027-01-22',label:'22.янв'},
+            {id:'d20270125',date:'2027-01-25',label:'25.янв'},
+            {id:'d20270127',date:'2027-01-27',label:'27.янв'},
+            {id:'d20270129',date:'2027-01-29',label:'29.янв'},
+            // Февраль 2027
+            {id:'d20270201',date:'2027-02-01',label:'01.фев'},
+            {id:'d20270203',date:'2027-02-03',label:'03.фев'},
+            {id:'d20270205',date:'2027-02-05',label:'05.фев'},
+            {id:'d20270208',date:'2027-02-08',label:'08.фев'},
+            {id:'d20270210',date:'2027-02-10',label:'10.фев'},
+            {id:'d20270212',date:'2027-02-12',label:'12.фев'},
+            {id:'d20270215',date:'2027-02-15',label:'15.фев'},
+            {id:'d20270217',date:'2027-02-17',label:'17.фев'},
+            {id:'d20270219',date:'2027-02-19',label:'19.фев'},
+            {id:'d20270222',date:'2027-02-22',label:'22.фев'},
+            {id:'d20270224',date:'2027-02-24',label:'24.фев'},
+            {id:'d20270226',date:'2027-02-26',label:'26.фев'},
+            // Март 2027
+            {id:'d20270301',date:'2027-03-01',label:'01.мар'},
+            {id:'d20270303',date:'2027-03-03',label:'03.мар'},
+            {id:'d20270305',date:'2027-03-05',label:'05.мар'},
+            {id:'d20270308',date:'2027-03-08',label:'08.мар'},
+            {id:'d20270310',date:'2027-03-10',label:'10.мар'},
+            {id:'d20270312',date:'2027-03-12',label:'12.мар'},
+            {id:'d20270315',date:'2027-03-15',label:'15.мар'},
+            {id:'d20270317',date:'2027-03-17',label:'17.мар'},
+            {id:'d20270319',date:'2027-03-19',label:'19.мар'},
+            {id:'d20270322',date:'2027-03-22',label:'22.мар'},
+            {id:'d20270324',date:'2027-03-24',label:'24.мар'},
+            {id:'d20270326',date:'2027-03-26',label:'26.мар'},
+            {id:'d20270329',date:'2027-03-29',label:'29.мар'},
+            {id:'d20270331',date:'2027-03-31',label:'31.мар'},
+            // Апрель 2027
+            {id:'d20270402',date:'2027-04-02',label:'02.апр'},
+            {id:'d20270405',date:'2027-04-05',label:'05.апр'},
+            {id:'d20270407',date:'2027-04-07',label:'07.апр'},
+            {id:'d20270409',date:'2027-04-09',label:'09.апр'},
+            {id:'d20270412',date:'2027-04-12',label:'12.апр'},
+            {id:'d20270414',date:'2027-04-14',label:'14.апр'},
+            {id:'d20270416',date:'2027-04-16',label:'16.апр'},
+            {id:'d20270419',date:'2027-04-19',label:'19.апр'},
+            {id:'d20270421',date:'2027-04-21',label:'21.апр'},
+            {id:'d20270423',date:'2027-04-23',label:'23.апр'},
+            {id:'d20270426',date:'2027-04-26',label:'26.апр'},
+            {id:'d20270428',date:'2027-04-28',label:'28.апр'},
+            {id:'d20270430',date:'2027-04-30',label:'30.апр'},
+            // Май 2027
+            {id:'d20270503',date:'2027-05-03',label:'03.май'},
+            {id:'d20270505',date:'2027-05-05',label:'05.май'},
+            {id:'d20270507',date:'2027-05-07',label:'07.май'},
+            {id:'d20270510',date:'2027-05-10',label:'10.май'},
+            {id:'d20270512',date:'2027-05-12',label:'12.май'},
+            {id:'d20270514',date:'2027-05-14',label:'14.май'},
+            {id:'d20270517',date:'2027-05-17',label:'17.май'},
+            {id:'d20270519',date:'2027-05-19',label:'19.май'},
+            {id:'d20270521',date:'2027-05-21',label:'21.май'},
+            {id:'d20270524',date:'2027-05-24',label:'24.май'},
+            {id:'d20270526',date:'2027-05-26',label:'26.май'},
+            {id:'d20270528',date:'2027-05-28',label:'28.май'},
+            {id:'d20270531',date:'2027-05-31',label:'31.май'}
+        ];
+
+        const DOCS_BASE = [
+            {key:'spravka',        name:'Справка'},
+            {key:'birth',          name:'Свидетельство о рождении (копия)'},
+            {key:'passport_child', name:'Паспорт ребёнка (копия)'},
+            {key:'passports',      name:'Паспорта родителей (копии)'},
+            {key:'insurance',      name:'Страховка'},
+            {key:'contract',       name:'Договор'},
+            {key:'consent',        name:'Согласие'},
+            {key:'statement',      name:'Заявление'},
+            {key:'photos',         name:'Фото 2 шт. (2×2)'}
+        ];
+        function docsFor(student){
+            const usePassport = student && student.docType === 'passport';
+            return DOCS_BASE.filter(d => usePassport ? d.key !== 'birth' : d.key !== 'passport_child');
+        }
+
+        // ==================== DATA LAYER (облако: Google Таблица) ====================
+        let CACHE = { students: [], payments: [], dates: [], schedule: [], subs: [], docs: [] };
         let SESSION_LOGIN = null, SESSION_HASH = null;
 
-        async function sha256(pass) {
-            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pass));
-            return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+        function todayStr(){
+            const n = new Date();
+            return n.getFullYear() + '-' + String(n.getMonth()+1).padStart(2,'0') + '-' + String(n.getDate()).padStart(2,'0');
         }
-        async function api(payload) {
+        async function sha256(pass){
+            const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(pass));
+            return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,'0')).join('');
+        }
+        async function api(payload){
             const r = await fetch(API_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -638,43 +804,41 @@
             return await r.json();
         }
 
-        const DB = { students: 'students', payments: 'payments', schedule: 'schedule', dates: 'dates' };
-        function getDB(key) { return CACHE[key] || null; }
-        function setDB(key, data) { CACHE[key] = data; queueSave(key); }
+        const DB = { students:'students', payments:'payments', schedule:'schedule', dates:'dates', subs:'subs', docs:'docs' };
+        function getDB(key){ return CACHE[key] || []; }
+        function setDB(key, data){ CACHE[key] = data; queueSave(key); }
 
+        // Отложенное сохранение: копим изменения 0.7 сек и шлём одной пачкой
         let dirtyKeys = new Set(), saveTimer = null, saving = false;
-        function queueSave(key) {
+        function queueSave(key){
             dirtyKeys.add(key);
             if (saveTimer) clearTimeout(saveTimer);
             saveTimer = setTimeout(flushSave, 700);
         }
-        async function flushSave() {
-            if (saving) { saveTimer = setTimeout(flushSave, 500); return; }
+        async function flushSave(){
+            if (saving){ saveTimer = setTimeout(flushSave, 500); return; }
             if (!dirtyKeys.size || !SESSION_LOGIN) return;
             saving = true;
             const keys = [...dirtyKeys]; dirtyKeys.clear();
             const tables = {};
             keys.forEach(k => {
-                if (k === 'students') {
-                    tables.students = CACHE.students.map((s, i) => ({
-                        id: s.id, name: s.name, parent_login: s.parentLogin || '',
-                        password_hash: s._hash || '', has_access: !!s.parentLogin, sort_order: i
-                    }));
-                } else if (k === 'payments') {
-                    tables.payments = CACHE.payments.map(p => ({
-                        id: p.id, student_id: p.studentId, date_id: p.dateId, kind: p.type, amount: p.amount
-                    }));
-                } else if (k === 'dates') {
-                    tables.dates = CACHE.dates.map(d => ({ id: d.id, date: d.date, label: d.label }));
-                } else if (k === 'schedule') {
-                    tables.schedule = [{ id: '1', data: JSON.stringify(CACHE.schedule) }];
-                }
+                if (k === 'students') tables.students = CACHE.students.map((s,i) => ({
+                    id:s.id, name:s.name, parent_login:s.parentLogin || '',
+                    password_hash:s._hash || '', has_access:!!s.parentLogin, sort_order:i
+                }));
+                else if (k === 'payments') tables.payments = CACHE.payments.map(p => ({
+                    id:p.id, student_id:p.studentId, date_id:p.dateId, kind:p.type, amount:p.amount
+                }));
+                else if (k === 'dates') tables.dates = CACHE.dates.map(d => ({ id:d.id, date:d.date, label:d.label }));
+                else if (k === 'schedule') tables.schedule = [{ id:'1', data:JSON.stringify(CACHE.schedule) }];
+                else if (k === 'subs') tables.subs = CACHE.subs.map(s => ({ id:s.id, student_id:s.studentId, start_date:s.startDate }));
+                else if (k === 'docs') tables.docs = CACHE.docs.map(d => ({ id:d.id, student_id:d.studentId, doc_key:d.docKey, status:d.status, doc_type:d.docType || '' }));
             });
             try {
-                const res = await api({ action: 'saveData', login: SESSION_LOGIN, passHash: SESSION_HASH, tables });
+                const res = await api({ action:'saveData', login:SESSION_LOGIN, passHash:SESSION_HASH, tables });
                 if (res && res.ok) notify('☁️ Сохранено');
                 else { keys.forEach(k => dirtyKeys.add(k)); notify('Ошибка сохранения!', 'error'); }
-            } catch (e) {
+            } catch(e){
                 keys.forEach(k => dirtyKeys.add(k));
                 notify('Нет связи! Не сохранено.', 'error');
             }
@@ -682,602 +846,534 @@
             if (dirtyKeys.size) saveTimer = setTimeout(flushSave, 1500);
         }
 
-        async function loadCloud() {
-            const res = await api({ action: 'getData', login: SESSION_LOGIN, passHash: SESSION_HASH });
+        async function loadCloud(){
+            const res = await api({ action:'getData', login:SESSION_LOGIN, passHash:SESSION_HASH });
             if (!res || res.error) throw new Error(res && res.error || 'no data');
             const order = {};
             (res.students || []).forEach(s => order[String(s.id)] = Number(s.sort_order) || 0);
             CACHE.students = (res.students || []).map(s => ({
-                id: String(s.id), name: s.name, parentLogin: s.parent_login || '',
-                parentPass: '', _hash: s.password_hash || ''
-            })).sort((a, b) => (order[a.id] || 0) - (order[b.id] || 0));
+                id:String(s.id), name:s.name, parentLogin:s.parent_login || '',
+                parentPass:'', _hash:s.password_hash || '', docType:'birth'
+            })).sort((a,b) => (order[a.id]||0) - (order[b.id]||0));
             CACHE.payments = (res.payments || []).map(p => ({
-                id: String(p.id), studentId: String(p.student_id), dateId: String(p.date_id),
-                type: p.kind, amount: Number(p.amount) || 0
+                id:String(p.id), studentId:String(p.student_id), dateId:String(p.date_id),
+                type:p.kind, amount:Number(p.amount) || 0
             }));
-            CACHE.dates = (res.dates || []).map(d => ({
-                id: String(d.id), date: String(d.date).slice(0, 10), label: d.label
-            })).sort((a, b) => a.date.localeCompare(b.date));
+            CACHE.dates = (res.dates || []).map(d => ({ id:String(d.id), date:String(d.date).slice(0,10), label:d.label }));
+            if (!CACHE.dates.length){
+                CACHE.dates = PRELOADED_DATES.slice();
+                if (currentRole === 'admin') queueSave('dates');
+            }
+            CACHE.dates.sort((a,b) => a.date.localeCompare(b.date));
+            CACHE.subs = (res.subs || []).map(s => ({ id:String(s.id), studentId:String(s.student_id), startDate:String(s.start_date).slice(0,10) }));
+            CACHE.docs = (res.docs || []).map(d => ({ id:String(d.id), studentId:String(d.student_id), docKey:d.doc_key, status:d.status, docType:d.doc_type || '' }));
+            CACHE.students.forEach(s => {
+                const dt = CACHE.docs.find(d => d.studentId === s.id && d.docKey === '__type');
+                if (dt) s.docType = dt.status;
+            });
             try {
                 const row = (res.schedule || [])[0];
                 CACHE.schedule = row ? (typeof row.data === 'string' ? JSON.parse(row.data) : row.data) : [];
-            } catch (e) { CACHE.schedule = []; }
-            if (!CACHE.schedule || !CACHE.schedule.length) {
-                CACHE.schedule = [{ id: '1', days: 'Понедельник / Среда / Пятница',
-                    groups: [ { name: 'Младшая группа (5-8 лет)', time: '18:00' },
-                              { name: 'Старшая группа (9-14 лет)', time: '16:00' } ] }];
+            } catch(e){ CACHE.schedule = []; }
+            if (!CACHE.schedule || !CACHE.schedule.length){
+                CACHE.schedule = [{ id:'1', days:'Понедельник / Среда / Пятница',
+                    groups:[ {name:'Младшая группа (5-8 лет)', time:'18:00'},
+                             {name:'Старшая группа (9-14 лет)', time:'16:00'} ] }];
             }
         }
 
         // ==================== AUTH ====================
-        
-        let currentStudentId = null;
-        let currentRole = null;
-        let ctxTarget = null;
+        let currentStudentId = null, currentRole = null, ctxTarget = null;
+        let curMonth = null, parentMonth = null;
 
         window.handleLogin = async () => {
             const user = document.getElementById('username').value.trim();
             const pass = document.getElementById('password').value.trim();
-            if (!user || !pass) { showError('Заполните все поля'); return; }
+            if (!user || !pass){ showError('Заполните все поля'); return; }
             const btn = document.querySelector('#loginScreen .btn-primary');
             btn.disabled = true; btn.textContent = 'Проверка...';
             try {
-                const res = await api({ action: 'login', login: user, password: pass });
-                if (res && res.ok) {
+                const res = await api({ action:'login', login:user, password:pass });
+                if (res && res.ok){
                     SESSION_LOGIN = user;
                     SESSION_HASH = await sha256(pass);
                     currentRole = res.role;
                     currentStudentId = res.studentId ? String(res.studentId) : null;
                     await loadCloud();
-                    if (currentRole === 'admin') {
+                    const ym = todayStr().slice(0,7);
+                    const months = [...new Set(getDB(DB.dates).map(d => d.date.slice(0,7)))];
+                    curMonth = months.includes(ym) ? ym : (months[0] || ym);
+                    parentMonth = curMonth;
+                    if (currentRole === 'admin'){
                         showScreen('adminDashboard');
-                        renderJournal();
-                        renderStudentsTable();
-                        renderScheduleEditor();
+                        renderAllAdmin();
                     } else {
                         const found = CACHE.students.find(s => s.id === currentStudentId);
-                        if (!found) { showError('Ученик не найден в базе'); btn.disabled=false; btn.textContent='Войти'; return; }
+                        if (!found){ showError('Ученик не найден в базе'); btn.disabled = false; btn.textContent = 'Войти'; return; }
                         showScreen('parentDashboard');
                         renderParentView(found);
                     }
+                    notify('☁️ Данные загружены');
                 } else {
                     showError('Неверный логин или пароль');
                 }
-            } catch (e) {
+            } catch(e){
                 showError('Нет связи с базой. Проверьте интернет.');
             }
             btn.disabled = false; btn.textContent = 'Войти';
         };
 
-        function showError(msg) {
+        function showError(msg){
             const err = document.getElementById('errorMsg');
-            err.textContent = msg;
-            err.style.display = 'block';
+            err.textContent = msg; err.style.display = 'block';
             setTimeout(() => { err.style.display = 'none'; }, 4000);
         }
-
         window.logout = () => {
-            currentRole = null;
-            currentStudentId = null;
+            currentRole = null; currentStudentId = null;
             SESSION_LOGIN = null; SESSION_HASH = null;
-            CACHE = { students: [], payments: [], dates: [], schedule: [] };
+            CACHE = { students:[], payments:[], dates:[], schedule:[], subs:[], docs:[] };
             document.getElementById('username').value = '';
             document.getElementById('password').value = '';
             showScreen('loginScreen');
         };
-
-        function showScreen(id) {
-            ['loginScreen','adminDashboard','parentDashboard'].forEach(s => {
-                document.getElementById(s).classList.add('hidden');
-            });
+        function showScreen(id){
+            ['loginScreen','adminDashboard','parentDashboard'].forEach(s => document.getElementById(s).classList.add('hidden'));
             document.getElementById(id).classList.remove('hidden');
         }
 
         // ==================== NOTIFICATIONS ====================
-
-        function notify(message, type = 'success') {
+        function notify(message, type = 'success'){
             const n = document.createElement('div');
             n.className = `notification ${type}`;
             n.textContent = message;
+            n.style.top = (20 + document.querySelectorAll('.notification').length * 54) + 'px';
             document.body.appendChild(n);
             setTimeout(() => n.remove(), 2500);
         }
 
         // ==================== TABS ====================
-
         window.switchTab = (tab, btn) => {
-            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('#adminDashboard .tab').forEach(t => t.classList.remove('active'));
             btn.classList.add('active');
-            ['tabJournal','tabStudents','tabSchedule'].forEach(id => {
-                document.getElementById(id).classList.add('hidden');
-            });
+            ['tabJournal','tabStudents','tabSchedule','tabSubs','tabDocs'].forEach(id => document.getElementById(id).classList.add('hidden'));
             document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.remove('hidden');
+            if (tab === 'subs') renderSubsAdmin();
+            if (tab === 'docs') renderDocsAdmin();
         };
 
-        // ==================== JOURNAL (ГЛАВНАЯ ТАБЛИЦА) ====================
-
-        function getPayment(studentId, dateId) {
-            const payments = getDB(DB.payments) || [];
-            return payments.find(p => p.studentId === studentId && p.dateId === dateId) || null;
+        // ==================== АБОНЕМЕНТЫ: ЛОГИКА ====================
+        function allDates(){ return getDB(DB.dates).slice().sort((a,b) => a.date.localeCompare(b.date)); }
+        function subFor(studentId){ return getDB(DB.subs).filter(s => s.studentId === studentId).sort((a,b) => a.startDate.localeCompare(b.startDate)); }
+        // Если оплата в день без тренировки — счёт от ближайшей ПРЕДЫДУЩЕЙ тренировки
+        function effStart(startDate){
+            const ds = allDates();
+            if (ds.some(d => d.date === startDate)) return startDate;
+            const prev = ds.filter(d => d.date < startDate);
+            return prev.length ? prev[prev.length-1].date : (ds.length ? ds[0].date : startDate);
+        }
+        function sickSet(studentId){
+            return new Set(getDB(DB.payments).filter(p => p.studentId === studentId && p.type === 'sick').map(p => p.dateId));
+        }
+        // Окно абонемента: 13 использованных тренировок; «Б» внутри окна не тратит день и растягивает окно
+        function subWindow(sub){
+            const ds = allDates();
+            const start = effStart(sub.startDate);
+            const sick = sickSet(sub.studentId);
+            const idx = ds.findIndex(d => d.date === start);
+            if (idx < 0) return { dates:[], end:null, start:null, left:0, sickCount:0 };
+            let used = 0, end = idx;
+            for (let i = idx; i < ds.length; i++){
+                end = i;
+                if (sick.has(ds[i].id)) continue;
+                used++;
+                if (used >= SUB_LENGTH) break;
+            }
+            const win = ds.slice(idx, end + 1);
+            const today = todayStr();
+            const left = win.filter(d => d.date >= today && !sick.has(d.id)).length;
+            const sickCount = win.filter(d => sick.has(d.id)).length;
+            return { dates:win, end:win.length ? win[win.length-1] : null, start, left, sickCount };
+        }
+        function activeSubInfo(studentId){
+            const subs = subFor(studentId);
+            if (!subs.length) return null;
+            const last = subs[subs.length-1];
+            const w = subWindow(last);
+            const active = w.end && todayStr() <= w.end.date;
+            return { sub:last, win:w, active };
+        }
+        function inSubWindow(studentId, dateStr){
+            for (const s of subFor(studentId)){
+                const w = subWindow(s);
+                if (w.dates.some(d => d.date === dateStr)) return { sub:s, win:w };
+            }
+            return null;
         }
 
-        function renderJournal() {
-            const students = getDB(DB.students) || [];
-            const dates = getDB(DB.dates) || [];
-            const thead = document.getElementById('journalHead');
-            const tbody = document.getElementById('journalBody');
+        // ==================== ЖУРНАЛ ====================
+        function getPayment(studentId, dateId){ return getDB(DB.payments).find(p => p.studentId === studentId && p.dateId === dateId) || null; }
+        function cellState(studentId, d){
+            const p = getPayment(studentId, d.id);
+            if (p){
+                if (p.type === 'sick')   return { cls:'st-sick',   txt:'Б',   title:'Болел (справка) — день перенесён' };
+                if (p.type === 'single') return { cls:'st-single', txt:'300', title:'Разовая оплачена (300₽)' };
+                if (p.type === 'unpaid') return { cls:'st-unpaid', txt:'●',   title:'Был, не оплатил' };
+            }
+            if (inSubWindow(studentId, d.date)) return { cls:'st-sub', txt:'✓', title:'Оплачено абонементом' };
+            return { cls:'not-paid', txt:'', title:'Не было' };
+        }
+        function monthsList(){ return [...new Set(allDates().map(d => d.date.slice(0,7)))]; }
+        function monthLabel(ym){ const [y,m] = ym.split('-'); return MONTH_NAMES[Number(m)-1] + ' ' + y; }
+        function renderMonthBar(elId, current, fnName){
+            document.getElementById(elId).innerHTML = monthsList().map(ym =>
+                `<button class="month-btn ${ym === current ? 'active' : ''}" onclick="${fnName}('${ym}')">${monthLabel(ym)}</button>`).join('');
+        }
+        window.setMonth = (ym) => { curMonth = ym; renderJournal(); };
+        window.setParentMonth = (ym) => { parentMonth = ym; const st = CACHE.students.find(s => s.id === currentStudentId); if (st) renderParentJournal(st); };
 
-            let headHtml = '<tr><th class="name-col">Дата / Фамилия</th>';
-            dates.forEach(d => {
-                headHtml += `<th ondblclick="editDate('${d.id}')" title="Двойной клик — редактировать" style="cursor:pointer; min-width:58px;">${esc(d.label)}</th>`;
-            });
-            headHtml += '<th style="background:var(--darker);color:var(--primary);padding:10px 6px;min-width:70px;">Был</th>';
-            headHtml += '<th class="actions-col" style="background:var(--darker);">+</th>';
-            headHtml += '</tr>';
-            thead.innerHTML = headHtml;
-
-            if (students.length === 0) {
+        function renderJournal(){
+            renderMonthBar('monthBar', curMonth, 'setMonth');
+            const students = getDB(DB.students);
+            const dates = allDates().filter(d => d.date.slice(0,7) === curMonth);
+            const thead = document.getElementById('journalHead'), tbody = document.getElementById('journalBody');
+            let head = '<tr><th class="name-col">Дата / Фамилия</th>';
+            dates.forEach(d => head += `<th ondblclick="editDate('${d.id}')" title="Двойной клик — изменить" style="cursor:pointer;min-width:52px;">${esc(d.label)}</th>`);
+            head += '<th style="min-width:64px;">Был</th><th class="actions-col">⚙</th></tr>';
+            thead.innerHTML = head;
+            if (!students.length){
                 tbody.innerHTML = `<tr><td colspan="${dates.length + 3}" class="text-center text-gray" style="padding:30px;">Нет учеников</td></tr>`;
                 return;
             }
-
-            let bodyHtml = '';
-            students.forEach(student => {
-                bodyHtml += `<tr>`;
-                bodyHtml += `<td class="name-col" title="${esc(student.name)}">${esc(student.name)}</td>`;
-                
-                let attendedCount = 0;
+            let body = '';
+            students.forEach(st => {
+                body += `<tr><td class="name-col" title="${esc(st.name)}">${esc(st.name)}</td>`;
+                let attended = 0;
                 dates.forEach(d => {
-                    const pay = getPayment(student.id, d.id);
-                    let cellClass = 'pay-cell not-paid';
-                    let cellContent = '·';
-                    
-                    if (pay) {
-                        attendedCount++;
-                        if (pay.type === 'monthly') {
-                            cellClass = 'pay-cell paid';
-                            cellContent = '✓';
-                        } else {
-                            cellClass = 'pay-cell paid-single';
-                            cellContent = '300';
-                        }
-                    }
-                    
-                    bodyHtml += `<td class="${cellClass}" 
-                        onclick="quickPay('${student.id}','${d.id}')" 
-                        oncontextmenu="openCtxMenu(event,'${student.id}','${d.id}')"
-                        title="${pay ? (pay.type === 'monthly' ? 'Абонемент 3000₽' : 'Разовая 300₽') : 'Не оплачено — клик для оплаты'}"
-                    >${cellContent}</td>`;
+                    const s = cellState(st.id, d);
+                    if (s.cls !== 'not-paid' && s.cls !== 'st-sick') attended++;
+                    body += `<td class="pay-cell ${s.cls}" onclick="openCtxMenu(event,'${st.id}','${d.id}')" oncontextmenu="openCtxMenu(event,'${st.id}','${d.id}')" title="${s.title}">${s.txt}</td>`;
                 });
-
-                // Столбец "Был"
-                const attendedPercent = dates.length > 0 ? Math.round((attendedCount / dates.length) * 100) : 0;
-                const attendedColor = attendedPercent >= 70 ? 'var(--success)' : (attendedPercent >= 40 ? 'var(--warning)' : 'var(--danger)');
-                bodyHtml += `<td style="text-align:center; font-weight:bold; color:${attendedColor}; min-width:70px;">${attendedCount}/${dates.length}</td>`;
-
-                bodyHtml += `<td class="actions-col">
-                    <button class="btn btn-sm btn-danger" onclick="deleteStudent('${student.id}')" title="Удалить" style="padding:3px 8px;">🗑️</button>
-                </td>`;
-                bodyHtml += '</tr>';
+                const pct = dates.length ? Math.round(attended / dates.length * 100) : 0;
+                const col = pct >= 70 ? 'var(--success)' : (pct >= 40 ? 'var(--warning)' : 'var(--danger)');
+                body += `<td style="text-align:center;font-weight:bold;color:${col};">${attended}/${dates.length}</td>`;
+                body += `<td class="actions-col"><button class="btn btn-sm btn-danger" onclick="deleteStudent('${st.id}')" title="Удалить" style="padding:3px 8px;">🗑️</button></td></tr>`;
             });
-
-            bodyHtml += `<tr style="border-top: 2px solid var(--primary);">`;
-            bodyHtml += `<td class="name-col" style="color: var(--gray); font-size: 0.8rem;">Добавить дату →</td>`;
-            bodyHtml += `<td colspan="${dates.length + 2}" style="text-align:center; padding: 8px;">
-                <button class="btn btn-sm btn-primary" onclick="showAddDateModal()">+ Дата тренировки</button>
-            </td>`;
-            bodyHtml += '</tr>';
-
-            tbody.innerHTML = bodyHtml;
+            body += `<tr style="border-top:2px solid var(--primary);"><td class="name-col" style="color:var(--gray);font-size:.8rem;">Даты созданы автоматически (Пн/Ср/Пт)</td><td colspan="${dates.length + 2}" style="text-align:center;padding:8px;"><button class="btn btn-sm btn-primary" onclick="showAddDateModal()">+ Особая дата</button></td></tr>`;
+            tbody.innerHTML = body;
         }
 
-        // Quick pay — left click
-        window.quickPay = (studentId, dateId) => {
-            const pay = getPayment(studentId, dateId);
-            if (pay) {
-                openCellPayModal(studentId, dateId);
-            } else {
-                setPayment(studentId, dateId, 'single');
-            }
-        };
-
-        function setPayment(studentId, dateId, type) {
-            let payments = getDB(DB.payments) || [];
-            payments = payments.filter(p => !(p.studentId === studentId && p.dateId === dateId));
-            
-            if (type !== 'none') {
-                const amount = type === 'monthly' ? 3000 : 300;
-                payments.push({
-                    id: 'p' + Date.now() + Math.random().toString(36).substr(2,4),
-                    studentId, dateId, type, amount
-                });
-            }
-            
-            setDB(DB.payments, payments);
-            renderJournal();
-        }
-
-        // Context menu — right click
+        // Меню по клику и правому клику — все варианты
         window.openCtxMenu = (e, studentId, dateId) => {
-            e.preventDefault();
+            e.preventDefault(); e.stopPropagation();
             ctxTarget = { studentId, dateId };
             const menu = document.getElementById('contextMenu');
-            menu.style.left = e.pageX + 'px';
-            menu.style.top = e.pageY + 'px';
+            const d = allDates().find(x => x.id === dateId);
+            const inWin = d ? inSubWindow(studentId, d.date) : null;
+            document.getElementById('ctxCancelSub').style.display = inWin ? 'block' : 'none';
+            menu.style.left = Math.max(8, Math.min(e.pageX, window.innerWidth - 280)) + 'px';
+            const maxY = window.scrollY + window.innerHeight - 280;
+            menu.style.top = Math.min(e.pageY, Math.max(window.scrollY + 8, maxY)) + 'px';
             menu.classList.add('active');
         };
-
         window.ctxAction = (action) => {
             document.getElementById('contextMenu').classList.remove('active');
             if (!ctxTarget) return;
-            
-            if (action === 'remove') {
-                setPayment(ctxTarget.studentId, ctxTarget.dateId, 'none');
-                notify('Оплата убрана');
-            } else if (action === 'monthly') {
-                setPayment(ctxTarget.studentId, ctxTarget.dateId, 'monthly');
-                notify('Абонемент отмечен');
-            } else if (action === 'single') {
-                setPayment(ctxTarget.studentId, ctxTarget.dateId, 'single');
-                notify('Разовая оплата отмечена');
-            } else if (action === 'edit') {
-                openCellPayModal(ctxTarget.studentId, ctxTarget.dateId);
+            const { studentId, dateId } = ctxTarget; ctxTarget = null;
+            const d = allDates().find(x => x.id === dateId); if (!d) return;
+            let pays = getDB(DB.payments).filter(p => !(p.studentId === studentId && p.dateId === dateId));
+
+            if (action === 'clear'){
+                setDB(DB.payments, pays); renderJournal(); notify('Очищено — не было'); return;
             }
-            ctxTarget = null;
+            if (action === 'unpaid' || action === 'single'){
+                pays.push({ id:'p' + Date.now() + Math.random().toString(36).substr(2,4), studentId, dateId, type:action, amount:action === 'single' ? 300 : 0 });
+                setDB(DB.payments, pays); renderJournal();
+                notify(action === 'single' ? 'Разовая оплачена (300₽)' : 'Отмечено: был, не оплатил');
+                return;
+            }
+            if (action === 'sub'){
+                const subs = getDB(DB.subs).filter(s => s.studentId !== studentId); // новый абонемент заменяет прежний
+                subs.push({ id:'sub' + Date.now(), studentId, startDate:d.date });
+                setDB(DB.subs, subs);
+                const w = subWindow(subs[subs.length-1]);
+                // красные/разовые отметки внутри нового окна покрыты абонементом — убираем; «Б» сохраняем
+                const pp = getDB(DB.payments).filter(p => !(p.studentId === studentId && p.type !== 'sick' && w.dates.some(x => x.id === p.dateId)));
+                setDB(DB.payments, pp);
+                renderJournal();
+                notify(`Абонемент: 13 тренировок с ${esc(d.label)} по ${w.end ? esc(w.end.label) : '?'}`);
+                return;
+            }
+            if (action === 'sick'){
+                const inWin = inSubWindow(studentId, d.date);
+                if (!inWin){ notify('«Б» можно ставить только внутри абонемента (нужна справка)', 'error'); return; }
+                pays.push({ id:'p' + Date.now(), studentId, dateId, type:'sick', amount:0 });
+                setDB(DB.payments, pays);
+                const w = subWindow(inWin.sub);
+                renderJournal();
+                notify(`Болел — день перенесён. Конец абонемента: ${w.end ? esc(w.end.label) : '?'}`);
+                return;
+            }
+            if (action === 'cancelsub'){
+                const inWin = inSubWindow(studentId, d.date);
+                if (inWin){
+                    setDB(DB.subs, getDB(DB.subs).filter(s => s.id !== inWin.sub.id));
+                    renderJournal(); notify('Абонемент отменён');
+                }
+                return;
+            }
         };
+        document.addEventListener('click', () => document.getElementById('contextMenu').classList.remove('active'));
 
-        document.addEventListener('click', () => {
-            document.getElementById('contextMenu').classList.remove('active');
-        });
-
-        function openCellPayModal(studentId, dateId) {
-            const students = getDB(DB.students);
-            const dates = getDB(DB.dates);
-            const student = students.find(s => s.id === studentId);
-            const date = dates.find(d => d.id === dateId);
-            const pay = getPayment(studentId, dateId);
-
-            document.getElementById('cellPayTitle').textContent = `${student.name} — ${date.label}`;
-            document.getElementById('cellPayStudentId').value = studentId;
-            document.getElementById('cellPayDateId').value = dateId;
-            
-            const info = pay 
-                ? `Текущая оплата: ${pay.type === 'monthly' ? 'Абонемент (3000₽)' : 'Разовая (300₽)'}`
-                : 'Не оплачено';
-            document.getElementById('cellPayInfo').textContent = info;
-            document.getElementById('cellPayRemoveBtn').style.display = pay ? 'block' : 'none';
-            
-            document.getElementById('cellPayModal').classList.add('active');
-        }
-
-        window.setCellPay = (type) => {
-            const studentId = document.getElementById('cellPayStudentId').value;
-            const dateId = document.getElementById('cellPayDateId').value;
-            setPayment(studentId, dateId, type);
-            closeModals();
-            if (type === 'none') notify('Оплата убрана');
-            else if (type === 'monthly') notify('Абонемент отмечен!');
-            else notify('Разовая оплата!');
-        };
-
-        // ==================== TRAINING DATES ====================
-
+        // ==================== ДАТЫ ====================
         window.showAddDateModal = () => {
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('newDateValue').value = today;
-            document.getElementById('newDateLabel').value = generateLabel(today);
+            const t = todayStr();
+            document.getElementById('newDateValue').value = t;
+            document.getElementById('newDateLabel').value = generateLabel(t);
             document.getElementById('addDateModal').classList.add('active');
         };
-
-        document.getElementById('newDateValue').addEventListener('change', function() {
+        document.getElementById('newDateValue').addEventListener('change', function(){
             document.getElementById('newDateLabel').value = generateLabel(this.value);
         });
-
-        function generateLabel(dateStr) {
+        function generateLabel(dateStr){
             if (!dateStr) return '';
-            const months = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
+            const m = ['янв','фев','мар','апр','май','июн','июл','авг','сен','окт','ноя','дек'];
             const d = new Date(dateStr + 'T00:00:00');
-            const day = String(d.getDate()).padStart(2, '0');
-            const mon = months[d.getMonth()];
-            return `${day}.${mon}`;
+            return String(d.getDate()).padStart(2,'0') + '.' + m[d.getMonth()];
         }
-
         window.addTrainingDate = () => {
-            const dateVal = document.getElementById('newDateValue').value;
-            const label = document.getElementById('newDateLabel').value.trim();
-            
-            if (!dateVal || !label) { notify('Заполните все поля', 'error'); return; }
-
-            const dates = getDB(DB.dates) || [];
-            dates.push({
-                id: 'd' + Date.now(),
-                date: dateVal,
-                label: label
-            });
-            dates.sort((a, b) => a.date.localeCompare(b.date));
-            setDB(DB.dates, dates);
-            
-            closeModals();
-            renderJournal();
-            notify('Дата добавлена!');
-        };
-
-        window.editDate = (dateId) => {
+            const v = document.getElementById('newDateValue').value;
+            const l = document.getElementById('newDateLabel').value.trim();
+            if (!v || !l){ notify('Заполните все поля', 'error'); return; }
             const dates = getDB(DB.dates);
-            const d = dates.find(x => x.id === dateId);
-            if (!d) return;
-            document.getElementById('editDateId').value = dateId;
+            if (dates.some(d => d.date === v)){ notify('Такая дата уже есть', 'error'); return; }
+            dates.push({ id:'d' + Date.now(), date:v, label:l });
+            dates.sort((a,b) => a.date.localeCompare(b.date));
+            setDB(DB.dates, dates);
+            curMonth = v.slice(0,7);
+            closeModals(); renderJournal(); notify('Дата добавлена!');
+        };
+        window.editDate = (id) => {
+            const d = getDB(DB.dates).find(x => x.id === id); if (!d) return;
+            document.getElementById('editDateId').value = id;
             document.getElementById('editDateValue').value = d.date;
             document.getElementById('editDateLabel').value = d.label;
             document.getElementById('editDateModal').classList.add('active');
         };
-
         window.saveEditDate = () => {
             const id = document.getElementById('editDateId').value;
             const dates = getDB(DB.dates);
-            const idx = dates.findIndex(d => d.id === id);
-            if (idx === -1) return;
-            dates[idx].date = document.getElementById('editDateValue').value;
-            dates[idx].label = document.getElementById('editDateLabel').value.trim();
-            dates.sort((a, b) => a.date.localeCompare(b.date));
-            setDB(DB.dates, dates);
-            closeModals();
-            renderJournal();
-            notify('Дата обновлена');
+            const i = dates.findIndex(d => d.id === id); if (i < 0) return;
+            dates[i].date = document.getElementById('editDateValue').value;
+            dates[i].label = document.getElementById('editDateLabel').value.trim();
+            dates.sort((a,b) => a.date.localeCompare(b.date));
+            setDB(DB.dates, dates); closeModals(); renderJournal(); notify('Дата обновлена');
         };
-
         window.deleteTrainingDate = () => {
-            if (!confirm('Удалить эту дату и все связанные оплаты?')) return;
+            if (!confirm('Удалить дату и связанные отметки?')) return;
             const id = document.getElementById('editDateId').value;
-            let dates = getDB(DB.dates);
-            dates = dates.filter(d => d.id !== id);
-            setDB(DB.dates, dates);
-            
-            let payments = getDB(DB.payments);
-            payments = payments.filter(p => p.dateId !== id);
-            setDB(DB.payments, payments);
-            
-            closeModals();
-            renderJournal();
-            notify('Дата удалена');
+            setDB(DB.dates, getDB(DB.dates).filter(d => d.id !== id));
+            setDB(DB.payments, getDB(DB.payments).filter(p => p.dateId !== id));
+            closeModals(); renderJournal(); notify('Дата удалена');
         };
 
-        // ==================== STUDENTS ====================
-
-        function renderStudentsTable() {
-            const students = getDB(DB.students) || [];
-            const tbody = document.getElementById('studentsTableBody');
-            
-            if (students.length === 0) {
+        // ==================== УЧЕНИКИ ====================
+        function renderStudentsTable(){
+            const students = getDB(DB.students), tbody = document.getElementById('studentsTableBody');
+            if (!students.length){
                 tbody.innerHTML = '<tr><td colspan="4" class="text-center text-gray" style="padding:30px;">Нет учеников</td></tr>';
                 return;
             }
-
             tbody.innerHTML = students.map(s => `
                 <tr>
-                    <td style="padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.1);">
-                        <input class="edit-input" value="${esc(s.name)}" onchange="updateStudent('${s.id}','name',this.value)">
-                    </td>
-                    <td style="padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.1);">
-                        <input class="edit-input" value="${esc(s.parentLogin)}" onchange="updateStudent('${s.id}','parentLogin',this.value)">
-                    </td>
-                    <td style="padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.1);">
-                        <input class="edit-input" type="password" value="" placeholder="${s._hash ? '•••••• (новый для смены)' : 'задайте пароль'}" onchange="updateStudent('${s.id}','parentPass',this.value)">
-                    </td>
-                    <td style="padding:10px 12px; border-bottom:1px solid rgba(255,255,255,0.1); text-align:center;">
-                        <button class="btn btn-sm btn-danger" onclick="deleteStudent('${s.id}')">🗑️ Удалить</button>
-                    </td>
-                </tr>
-            `).join('');
+                    <td style="padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.1);"><input class="edit-input" value="${esc(s.name)}" onchange="updateStudent('${s.id}','name',this.value)"></td>
+                    <td style="padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.1);"><input class="edit-input" value="${esc(s.parentLogin)}" onchange="updateStudent('${s.id}','parentLogin',this.value)"></td>
+                    <td style="padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.1);"><input class="edit-input" type="password" value="" placeholder="${s._hash ? '•••••• (новый для смены)' : 'задайте пароль'}" onchange="updateStudent('${s.id}','parentPass',this.value)"></td>
+                    <td style="padding:10px 12px;border-bottom:1px solid rgba(255,255,255,0.1);text-align:center;"><button class="btn btn-sm btn-danger" onclick="deleteStudent('${s.id}')">🗑️ Удалить</button></td>
+                </tr>`).join('');
         }
-
         window.updateStudent = async (id, field, value) => {
-            const students = getDB(DB.students);
-            const idx = students.findIndex(s => s.id === id);
-            if (idx !== -1) {
-                if (field === 'parentPass') {
-                    if (value) { students[idx]._hash = await sha256(value); students[idx].parentPass = ''; }
+            const students = getDB(DB.students), i = students.findIndex(s => s.id === id);
+            if (i !== -1){
+                if (field === 'parentPass'){
+                    if (value){ students[i]._hash = await sha256(value); students[i].parentPass = ''; }
                 } else {
-                    students[idx][field] = value;
+                    students[i][field] = value;
                 }
-                setDB(DB.students, students);
-                renderJournal();
-                notify('Обновлено');
+                setDB(DB.students, students); renderJournal(); notify('Обновлено');
             }
         };
-
         window.deleteStudent = (id) => {
-            if (!confirm('Удалить ученика и все его оплаты?')) return;
-            let students = getDB(DB.students);
-            students = students.filter(s => s.id !== id);
-            setDB(DB.students, students);
-            
-            let payments = getDB(DB.payments);
-            payments = payments.filter(p => p.studentId !== id);
-            setDB(DB.payments, payments);
-            
-            renderStudentsTable();
-            renderJournal();
-            notify('Ученик удалён');
+            if (!confirm('Удалить ученика, его оплаты, абонементы и документы?')) return;
+            setDB(DB.students, getDB(DB.students).filter(s => s.id !== id));
+            setDB(DB.payments, getDB(DB.payments).filter(p => p.studentId !== id));
+            setDB(DB.subs, getDB(DB.subs).filter(s => s.studentId !== id));
+            setDB(DB.docs, getDB(DB.docs).filter(d => d.studentId !== id));
+            renderStudentsTable(); renderJournal(); updateDocsBadge(); notify('Ученик удалён');
         };
-
-        // ==================== ADD STUDENT MODAL ====================
-
         window.showAddModal = () => {
             document.getElementById('newName').value = '';
             document.getElementById('newLogin').value = '';
             document.getElementById('newPass').value = '';
             document.getElementById('addModal').classList.add('active');
         };
-
-        window.closeModals = () => {
-            document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
-        };
-
+        window.closeModals = () => document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
         window.addStudent = async () => {
             const name = document.getElementById('newName').value.trim();
             const login = document.getElementById('newLogin').value.trim();
             const pass = document.getElementById('newPass').value.trim();
-
-            if (!name || !login || !pass) { notify('Заполните все поля!', 'error'); return; }
-
+            if (!name || !login || !pass){ notify('Заполните все поля!', 'error'); return; }
             const students = getDB(DB.students);
-            if (students.some(s => s.parentLogin === login)) {
-                notify('Логин уже занят!', 'error'); return;
-            }
-
+            if (students.some(s => s.parentLogin === login)){ notify('Логин уже занят!', 'error'); return; }
             const _hash = await sha256(pass);
-            students.push({ id: 's' + Date.now(), name, parentLogin: login, parentPass: '', _hash });
+            students.push({ id:'s' + Date.now(), name, parentLogin:login, parentPass:'', _hash, docType:'birth' });
             setDB(DB.students, students);
-            
-            closeModals();
-            renderStudentsTable();
-            renderJournal();
-            notify('Ученик добавлен!');
+            closeModals(); renderStudentsTable(); renderJournal(); updateDocsBadge(); notify('Ученик добавлен!');
         };
 
-        // ==================== SCHEDULE EDITOR ====================
+        // ==================== АБОНЕМЕНТЫ: ВКЛАДКА ====================
+        function fmtRu(ds){ const [y,m,d] = ds.split('-'); return d + '.' + m + '.' + y; }
+        function subCardHTML(st){
+            const info = activeSubInfo(st.id);
+            if (!info) return `<div class="sub-card none"><h4>${esc(st.name)}</h4><p class="text-gray">❌ Абонемент не куплен</p></div>`;
+            const w = info.win;
+            if (info.active) return `<div class="sub-card active"><h4>${esc(st.name)}</h4>
+                <p class="sub-big" style="color:var(--success);">Осталось ${w.left} из ${SUB_LENGTH} тренировок</p>
+                <p class="text-gray">Действует с ${w.start ? fmtRu(w.start) : '?'} по ${w.end ? fmtRu(w.end.date) : '?'} · болел со справкой: ${w.sickCount} дн. (перенесены)</p></div>`;
+            return `<div class="sub-card none"><h4>${esc(st.name)}</h4><p style="color:var(--danger);font-weight:bold;">Абонемент закончился ${w.end ? fmtRu(w.end.date) : ''}</p><p class="text-gray">Нужно купить новый</p></div>`;
+        }
+        function renderSubsAdmin(){
+            document.getElementById('subsListAdmin').innerHTML = getDB(DB.students).map(subCardHTML).join('') || '<p class="text-gray">Нет учеников</p>';
+        }
 
-        function renderScheduleEditor() {
+        // ==================== ДОКУМЕНТЫ ====================
+        function docStatus(studentId, key){ const d = getDB(DB.docs).find(x => x.studentId === studentId && x.docKey === key); return d ? d.status : ''; }
+        function setDocStatus(studentId, key, status){
+            let docs = getDB(DB.docs).filter(x => !(x.studentId === studentId && x.docKey === key));
+            if (status) docs.push({ id:'doc' + Date.now() + Math.random().toString(36).substr(2,3), studentId, docKey:key, status });
+            setDB(DB.docs, docs);
+        }
+        function missingDocs(st){ return docsFor(st).filter(d => docStatus(st.id, d.key) !== 'ok'); }
+        function updateDocsBadge(){
+            const any = getDB(DB.students).some(st => missingDocs(st).length > 0);
+            const b = document.getElementById('docsAlert'); if (b) b.classList.toggle('hidden', !any);
+        }
+        function renderDocsAdmin(){
+            const students = getDB(DB.students);
+            const cols = DOCS_BASE.filter(d => d.key !== 'passport_child'); // колонка Свидет./Паспорт универсальная
+            let head = '<tr><th class="name-col">Ученик</th>';
+            cols.forEach(c => head += `<th style="min-width:70px;font-size:.75rem;">${c.key === 'birth' ? 'Свидет./Паспорт' : esc(c.name)}</th>`);
+            head += '</tr>';
+            document.getElementById('docsHead').innerHTML = head;
+            let body = '';
+            students.forEach(st => {
+                body += `<tr><td class="name-col">${esc(st.name)}<br><button class="btn btn-sm btn-outline" style="padding:2px 8px;font-size:.7rem;margin-top:4px;" onclick="toggleDocType('${st.id}')">${st.docType === 'passport' ? '📄 Паспорт ребёнка' : '📄 Свидетельство'}</button></td>`;
+                cols.forEach(c => {
+                    const key = c.key === 'birth' ? (st.docType === 'passport' ? 'passport_child' : 'birth') : c.key;
+                    const s = docStatus(st.id, key);
+                    const cls = s === 'ok' ? 'doc-ok' : (s === 'no' ? 'doc-no' : '');
+                    const txt = s === 'ok' ? '✅' : (s === 'no' ? '❌' : '');
+                    body += `<td class="doc-cell ${cls}" onclick="cycleDoc('${st.id}','${key}')" title="Клик: сдано → не сдано → пусто">${txt}</td>`;
+                });
+                body += '</tr>';
+            });
+            document.getElementById('docsBody').innerHTML = body || `<tr><td colspan="${cols.length + 1}" class="text-center text-gray" style="padding:30px;">Нет учеников</td></tr>`;
+            updateDocsBadge();
+        }
+        window.cycleDoc = (studentId, key) => {
+            const s = docStatus(studentId, key);
+            setDocStatus(studentId, key, s === '' ? 'ok' : (s === 'ok' ? 'no' : ''));
+            renderDocsAdmin();
+        };
+        window.toggleDocType = (studentId) => {
+            const students = getDB(DB.students), st = students.find(x => x.id === studentId); if (!st) return;
+            st.docType = st.docType === 'passport' ? 'birth' : 'passport';
+            setDB(DB.students, students);
+            let docs = getDB(DB.docs).filter(x => !(x.studentId === studentId && x.docKey === '__type'));
+            docs.push({ id:'dt' + studentId, studentId, docKey:'__type', status:st.docType });
+            setDB(DB.docs, docs);
+            renderDocsAdmin();
+        };
+
+        // ==================== РАСПИСАНИЕ ====================
+        function renderScheduleEditor(){
             const schedule = getDB(DB.schedule);
-            const editor = document.getElementById('scheduleEditor');
-            
-            editor.innerHTML = schedule.map((item, idx) => `
+            document.getElementById('scheduleEditor').innerHTML = schedule.map((item, idx) => `
                 <div class="schedule-editor">
-                    <div class="flex-between mb-10">
-                        <h4 style="color: var(--warning);">Блок ${idx + 1}</h4>
-                        <button class="btn btn-sm btn-danger" onclick="removeScheduleDay(${idx})">Удалить блок</button>
-                    </div>
-                    <div class="schedule-editor-row">
-                        <label>Дни:</label>
-                        <input type="text" value="${esc(item.days)}" onchange="updateScheduleField(${idx},'days',this.value)">
-                    </div>
-                    <div style="margin-top:10px;">
-                        <label class="text-gray" style="font-size:0.85rem;">Группы:</label>
-                        ${item.groups.map((g, gIdx) => `
-                            <div class="schedule-editor-row" style="margin-top:8px;">
-                                <input type="text" value="${esc(g.name)}" onchange="updateScheduleGroup(${idx},${gIdx},'name',this.value)" style="flex:2;">
-                                <input type="text" value="${esc(g.time)}" onchange="updateScheduleGroup(${idx},${gIdx},'time',this.value)" style="flex:1; max-width:100px;">
-                                <button class="btn btn-sm btn-danger" onclick="removeScheduleGroup(${idx},${gIdx})" style="padding:5px 8px;">✕</button>
-                            </div>
-                        `).join('')}
+                    <div class="flex-between mb-10"><h4 style="color:var(--warning);">Блок ${idx + 1}</h4><button class="btn btn-sm btn-danger" onclick="removeScheduleDay(${idx})">Удалить блок</button></div>
+                    <div class="schedule-editor-row"><label>Дни:</label><input type="text" value="${esc(item.days)}" onchange="updateScheduleField(${idx},'days',this.value)"></div>
+                    <div style="margin-top:10px;"><label class="text-gray" style="font-size:.85rem;">Группы:</label>
+                        ${item.groups.map((g, gi) => `<div class="schedule-editor-row" style="margin-top:8px;">
+                            <input type="text" value="${esc(g.name)}" onchange="updateScheduleGroup(${idx},${gi},'name',this.value)" style="flex:2;">
+                            <input type="text" value="${esc(g.time)}" onchange="updateScheduleGroup(${idx},${gi},'time',this.value)" style="flex:1;max-width:100px;">
+                            <button class="btn btn-sm btn-danger" onclick="removeScheduleGroup(${idx},${gi})" style="padding:5px 8px;">✕</button></div>`).join('')}
                     </div>
                     <button class="btn btn-sm btn-outline mt-10" onclick="addScheduleGroup(${idx})">+ Группа</button>
-                </div>
-            `).join('');
+                </div>`).join('');
         }
-
-        window.updateScheduleField = (idx, field, value) => {
-            const s = getDB(DB.schedule); s[idx][field] = value; setDB(DB.schedule, s);
-        };
-        window.updateScheduleGroup = (di, gi, field, value) => {
-            const s = getDB(DB.schedule); s[di].groups[gi][field] = value; setDB(DB.schedule, s);
-        };
-        window.addScheduleDay = () => {
-            const s = getDB(DB.schedule);
-            s.push({ id: Date.now().toString(), days: 'Новые дни', groups: [{ name: 'Группа', time: '00:00' }] });
-            setDB(DB.schedule, s); renderScheduleEditor();
-        };
-        window.removeScheduleDay = (idx) => {
-            if (!confirm('Удалить блок?')) return;
-            const s = getDB(DB.schedule); s.splice(idx, 1); setDB(DB.schedule, s); renderScheduleEditor();
-        };
-        window.addScheduleGroup = (di) => {
-            const s = getDB(DB.schedule); s[di].groups.push({ name: 'Группа', time: '00:00' });
-            setDB(DB.schedule, s); renderScheduleEditor();
-        };
-        window.removeScheduleGroup = (di, gi) => {
-            const s = getDB(DB.schedule); s[di].groups.splice(gi, 1); setDB(DB.schedule, s); renderScheduleEditor();
-        };
+        window.updateScheduleField = (i, f, v) => { const s = getDB(DB.schedule); s[i][f] = v; setDB(DB.schedule, s); };
+        window.updateScheduleGroup = (di, gi, f, v) => { const s = getDB(DB.schedule); s[di].groups[gi][f] = v; setDB(DB.schedule, s); };
+        window.addScheduleDay = () => { const s = getDB(DB.schedule); s.push({ id:Date.now().toString(), days:'Новые дни', groups:[{name:'Группа', time:'00:00'}] }); setDB(DB.schedule, s); renderScheduleEditor(); };
+        window.removeScheduleDay = (i) => { if (!confirm('Удалить блок?')) return; const s = getDB(DB.schedule); s.splice(i,1); setDB(DB.schedule, s); renderScheduleEditor(); };
+        window.addScheduleGroup = (di) => { const s = getDB(DB.schedule); s[di].groups.push({name:'Группа', time:'00:00'}); setDB(DB.schedule, s); renderScheduleEditor(); };
+        window.removeScheduleGroup = (di, gi) => { const s = getDB(DB.schedule); s[di].groups.splice(gi,1); setDB(DB.schedule, s); renderScheduleEditor(); };
         window.saveSchedule = () => { setDB(DB.schedule, getDB(DB.schedule)); notify('Расписание сохраняется...'); };
 
-        // ==================== PARENT VIEW ====================
-
-        function renderParentView(student) {
+        // ==================== РОДИТЕЛЬ ====================
+        function renderParentView(student){
             document.getElementById('childNameDisplay').textContent = student.name;
-            
-            const schedule = getDB(DB.schedule);
-            document.getElementById('parentScheduleDisplay').innerHTML = schedule.map(item => `
-                <div class="schedule-item">
-                    <h4>${esc(item.days)}</h4>
-                    ${item.groups.map(g => `<p>👤 ${esc(g.name)}: <span class="time">${esc(g.time)}</span></p>`).join('')}
-                </div>
-            `).join('');
-
-            const dates = getDB(DB.dates) || [];
-            const thead = document.getElementById('parentJournalHead');
-            const tbody = document.getElementById('parentJournalBody');
-
-            let headHtml = '<tr><th class="name-col">Дата / Фамилия</th>';
+            document.getElementById('parentSubCard').innerHTML = `<div class="schedule-card" style="border-left-color:var(--success);"><h3>💳 Абонемент</h3>${subCardHTML(student).replace('<h4>' + esc(student.name) + '</h4>', '')}</div>`;
+            const miss = missingDocs(student);
+            document.getElementById('parentDocsAlert').classList.toggle('hidden', miss.length === 0);
+            document.getElementById('parentDocsList').innerHTML = docsFor(student).map(d => {
+                const s = docStatus(student.id, d.key);
+                const icon = s === 'ok' ? '✅' : (s === 'no' ? '❌' : '⚪');
+                const label = s === 'ok' ? 'сдано' : (s === 'no' ? 'НЕ сдано' : 'не отмечено');
+                const color = s === 'ok' ? 'var(--success)' : (s === 'no' ? 'var(--danger)' : 'var(--gray)');
+                return `<p style="margin:6px 0;">${icon} ${esc(d.name)} — <span style="color:${color}">${label}</span></p>`;
+            }).join('') + (miss.length
+                ? `<p style="margin-top:10px;color:var(--warning);font-weight:bold;">❗ Принесите недостающие документы тренеру</p>`
+                : `<p style="margin-top:10px;color:var(--success);font-weight:bold;">Все документы сданы ✅</p>`);
+            document.getElementById('parentScheduleDisplay').innerHTML = getDB(DB.schedule).map(item => `
+                <div class="schedule-item"><h4>${esc(item.days)}</h4>${item.groups.map(g => `<p>👤 ${esc(g.name)}: <span class="time">${esc(g.time)}</span></p>`).join('')}</div>`).join('');
+            renderParentJournal(student);
+        }
+        function renderParentJournal(student){
+            renderMonthBar('parentMonthBar', parentMonth, 'setParentMonth');
+            const dates = allDates().filter(d => d.date.slice(0,7) === parentMonth);
+            let head = '<tr><th class="name-col">Дата / Фамилия</th>';
+            dates.forEach(d => head += `<th style="min-width:52px;">${esc(d.label)}</th>`);
+            head += '<th style="min-width:64px;">Был</th></tr>';
+            document.getElementById('parentJournalHead').innerHTML = head;
+            let body = `<tr><td class="name-col">${esc(student.name)}</td>`, att = 0;
             dates.forEach(d => {
-                headHtml += `<th style="min-width:58px;">${esc(d.label)}</th>`;
+                const s = cellState(student.id, d);
+                if (s.cls !== 'not-paid' && s.cls !== 'st-sick') att++;
+                body += `<td class="pay-cell ${s.cls}" title="${s.title}">${s.txt}</td>`;
             });
-            headHtml += '<th style="background:var(--darker);color:var(--primary);padding:10px 6px;min-width:70px;">Был</th>';
-            headHtml += '</tr>';
-            thead.innerHTML = headHtml;
-
-            let bodyHtml = '<tr>';
-            bodyHtml += `<td class="name-col">${esc(student.name)}</td>`;
-            
-            let attendedCount = 0;
-            dates.forEach(d => {
-                const pay = getPayment(student.id, d.id);
-                let cellClass = 'pay-cell not-paid';
-                let cellContent = '·';
-                if (pay) {
-                    attendedCount++;
-                    if (pay.type === 'monthly') { cellClass = 'pay-cell paid'; cellContent = '✓'; }
-                    else { cellClass = 'pay-cell paid-single'; cellContent = '300'; }
-                }
-                bodyHtml += `<td class="${cellClass}" title="${pay ? (pay.type === 'monthly' ? 'Абонемент' : 'Разовая') : 'Не оплачено'}">${cellContent}</td>`;
-            });
-            
-            const attendedPercent = dates.length > 0 ? Math.round((attendedCount / dates.length) * 100) : 0;
-            const attendedColor = attendedPercent >= 70 ? 'var(--success)' : (attendedPercent >= 40 ? 'var(--warning)' : 'var(--danger)');
-            bodyHtml += `<td style="text-align:center; font-weight:bold; color:${attendedColor}; min-width:70px;">${attendedCount}/${dates.length}</td>`;
-            
-            bodyHtml += '</tr>';
-            tbody.innerHTML = bodyHtml;
+            body += `<td style="text-align:center;font-weight:bold;">${att}/${dates.length}</td></tr>`;
+            document.getElementById('parentJournalBody').innerHTML = body;
         }
 
-        // ==================== COOKIE ====================
-
-        function initCookieBanner() {
-            if (!localStorage.getItem('cookie_consent')) {
-                document.getElementById('cookieBanner').classList.remove('hidden');
-            }
+        function renderAllAdmin(){
+            renderJournal(); renderStudentsTable(); renderScheduleEditor();
+            renderSubsAdmin(); renderDocsAdmin(); updateDocsBadge();
         }
-        window.acceptCookies = () => {
-            localStorage.setItem('cookie_consent', JSON.stringify({ accepted: true, date: new Date().toISOString() }));
-            document.getElementById('cookieBanner').classList.add('hidden');
-        };
-        window.declineCookies = () => {
-            localStorage.setItem('cookie_consent', JSON.stringify({ accepted: false, date: new Date().toISOString() }));
-            document.getElementById('cookieBanner').classList.add('hidden');
-        };
+
+        // ==================== COOKIE / UTILS ====================
+        function initCookieBanner(){ if (!localStorage.getItem('cookie_consent')) document.getElementById('cookieBanner').classList.remove('hidden'); }
+        window.acceptCookies = () => { localStorage.setItem('cookie_consent', JSON.stringify({accepted:true, date:new Date().toISOString()})); document.getElementById('cookieBanner').classList.add('hidden'); };
+        window.declineCookies = () => { localStorage.setItem('cookie_consent', JSON.stringify({accepted:false, date:new Date().toISOString()})); document.getElementById('cookieBanner').classList.add('hidden'); };
         initCookieBanner();
 
-        // ==================== UTILS ====================
-
-        function esc(str) {
-            if (!str) return '';
+        function esc(str){
+            if (str === null || str === undefined) return '';
             const div = document.createElement('div');
-            div.textContent = str;
-            return div.innerHTML;
+            div.textContent = String(str);
+            return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
-
-        document.querySelectorAll('.modal').forEach(modal => {
-            modal.addEventListener('click', (e) => {
-                if (e.target === modal) closeModals();
-            });
-        });
-
-        document.getElementById('password').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') handleLogin();
-        });
-        document.getElementById('username').addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') handleLogin();
-        });
+        document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) closeModals(); }));
+        document.getElementById('password').addEventListener('keypress', e => { if (e.key === 'Enter') handleLogin(); });
+        document.getElementById('username').addEventListener('keypress', e => { if (e.key === 'Enter') handleLogin(); });
     </script>
 </body>
 </html>
